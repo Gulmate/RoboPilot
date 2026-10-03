@@ -464,6 +464,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 2179207013603889920, guid: 438e612aa4bcc4843ad9feed4496a964, type: 3}
       insertIndex: -1
       addedObject: {fileID: 4526548618018377042}
+    - targetCorrespondingSourceObject: {fileID: 2179207013603889920, guid: 438e612aa4bcc4843ad9feed4496a964, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 403814801148200944}
     - targetCorrespondingSourceObject: {fileID: 1160381818338197758, guid: 438e612aa4bcc4843ad9feed4496a964, type: 3}
       insertIndex: -1
       addedObject: {fileID: 6121983157914384507}
@@ -2012,6 +2015,25 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4624158b462f71b4599d90d8c651f882, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RobotRootController
+--- !u!114 &403814801148200944
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7774088992392037579}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: de363b36b9be4474394ff3686a428947, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CSVPlayer
+  isPlaybackActive: 0
+  playbackIndex: 0
+  currentTime: 0
+  csvFile: {fileID: 4900000, guid: bb408a294ff28ae4da251e83f085a897, type: 3}
+  robotController: {fileID: 4526548618018377042}
+  playbackSpeed: 1
+  header: []
 --- !u!1 &7792976554075443144 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 1872146589099120643, guid: 438e612aa4bcc4843ad9feed4496a964, type: 3}
