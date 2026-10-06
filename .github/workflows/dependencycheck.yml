@@ -1,0 +1,23 @@
+name: Checking chinese dependencies
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    name: dependency check
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      - name: Dependency Review
+        uses: actions/dependency-review-action@v4
+        with:
+        fail-on-severity: high
