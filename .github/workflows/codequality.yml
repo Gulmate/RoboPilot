@@ -1,0 +1,61 @@
+name: Checking directories
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+jobs:
+  analyze:
+    name: Check for Unity directories
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Check for forbidden Unity directories
+        shell: bash
+        run: |
+          forbidden=(
+            "Library"
+            "Temp"
+            "Logs"
+            "obj"
+            "Build"
+            "Builds"
+          )
+
+          failed=0
+
+          for dir in "${forbidden[@]}"; do
+            if [ -d "$dir" ]; then
+              echo "::error::Forbidden directory '$dir' is committed."
+              failed=1
+            fi
+          done
+
+          exit $failed
+
+      - name: Check for necessary Unity directories
+        shell: bash
+        run: |
+          necessary=(
+            "Assets"
+            "ProjectSettings"
+            "Packages"
+          )
+
+          failed=0
+
+          for dir in "${necessary[@]}"; do
+            if [ ! -d "$dir" ]; then
+              echo "::error::Necessary directory '$dir' is missing."
+              failed=1
+            fi
+          done
+
+          exit $failed
+
+
+        
