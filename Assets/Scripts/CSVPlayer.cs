@@ -13,6 +13,8 @@ public class CSVPlayer : MonoBehaviour
     [SerializeField] private float currentTime = 0.0f;
     [SerializeField] private TextAsset csvFile;
     [SerializeField] private RobotRootController robotController;
+    [SerializeField] private TextAsset mapCSV;
+    [SerializeField] private JointNameMapper mapper;
     public float playbackSpeed = 1.0f;
 
     public string[] header;
@@ -76,6 +78,11 @@ public class CSVPlayer : MonoBehaviour
 
             valueLines.Add(floatLine);
         }
+        if(mapper != null&& mapCSV != null)
+        {
+            mapper.ReadMapFromCsv(mapCSV.text);
+            Debug.Log("Map csv read");
+        }
 
     }
     private void Reset()
@@ -92,6 +99,16 @@ public class CSVPlayer : MonoBehaviour
         Debug.Log("Replaying " + playbackIndex);
         for (int i = 1; i < valueLines[playbackIndex].Length; i++)
         {
+            if (mapper != null)
+            {
+                var name = mapper.GetJointName(header[i]);
+                if(name != null)
+                {
+                    robotController.RotateJointRad(name, valueLines[playbackIndex][i]);
+                    continue;
+                }
+
+            }
             robotController.RotateJointRad(header[i], valueLines[playbackIndex][i]);
         }
     }
