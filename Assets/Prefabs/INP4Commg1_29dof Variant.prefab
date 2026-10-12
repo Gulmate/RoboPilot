@@ -10,7 +10,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 2548639836284287360, guid: ecad4a5715ee95842958ff9d2148dbde, type: 3}
       propertyPath: m_Name
-      value: Commg1_29dof Variant
+      value: INP4Commg1_29dof Variant
       objectReference: {fileID: 0}
     - target: {fileID: 3305636182481481167, guid: ecad4a5715ee95842958ff9d2148dbde, type: 3}
       propertyPath: m_LocalPosition.x
@@ -71,6 +71,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 2548639836284287360, guid: ecad4a5715ee95842958ff9d2148dbde, type: 3}
       insertIndex: -1
       addedObject: {fileID: 3569639419075568713}
+    - targetCorrespondingSourceObject: {fileID: 2548639836284287360, guid: ecad4a5715ee95842958ff9d2148dbde, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 349283887037441136}
   m_SourcePrefab: {fileID: 100100000, guid: ecad4a5715ee95842958ff9d2148dbde, type: 3}
 --- !u!1 &2432964821819102106 stripped
 GameObject:
@@ -91,3 +94,22 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::JointNameMapper
   jointMap:
     names: []
+--- !u!114 &349283887037441136
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2432964821819102106}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 09192e9201e125f4b9933450e0a4d0d7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AdvancedPlayer
+  mapper: {fileID: 0}
+  isLiveData: 0
+  time: 0
+  endTime: 0
+  speed: 1
+  isLive: 0
+  header: []
