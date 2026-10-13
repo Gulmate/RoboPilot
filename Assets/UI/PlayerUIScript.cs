@@ -14,22 +14,38 @@ public class PlayerUIScript : MonoBehaviour
     [SerializeField] TMP_Text speedText;
     [SerializeField] Slider speedSlider;
     [SerializeField] uint maxspeed=10;
+    float lastValue;
     void Start()
     {
-        stop.onClick.AddListener(TaskOnClick);
+        //for now only replay
         isLive.enabled = false;
+        start.onClick.AddListener(()=>player.StartPlayer());
+        pause.onClick.AddListener(() => player.PausePlayer());
         SetSpeedSlider();
-    }
-
-    void TaskOnClick()
-    {
-        Debug.Log("You have clicked the button!");
+        SetTimeSlider();
     }
 
     // Update is called once per frame
     void Update()
     {
         speedText.text = Math.Round(player.Speed, 2) + "x";
+        slider.maxValue = player.LastIndex;
+        var idx = player.PlayIndex;
+        if (lastValue != idx)
+        {
+            slider.SetValueWithoutNotify(idx);
+            lastValue = idx;
+        }
+    }
+    private void SetTimeSlider()
+    {
+        slider.wholeNumbers = true;
+        slider.minValue = 0;
+        slider.onValueChanged.AddListener(TimeChanged);
+    }
+    private void TimeChanged(float newValue)
+    {
+        player.JumpTo(Convert.ToInt32(newValue));
     }
 
     private void SetSpeedSlider()
@@ -40,8 +56,6 @@ public class PlayerUIScript : MonoBehaviour
     }
     private void SpeedChanged(float newValue)
     {
-        var speed = Convert.ToSingle(Math.Round(newValue, 2));
-        player.Speed = speed;
-        Debug.Log($"Speed {speed}");
+        player.Speed = Convert.ToSingle(Math.Round(newValue, 2));
     }
 }

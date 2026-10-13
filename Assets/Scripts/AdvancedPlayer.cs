@@ -152,6 +152,8 @@ public class AdvancedPlayer : MonoBehaviour
             return;
         CurrentTime = GetTime(idx);
         PlayIndex = idx;
+        if (!IsPlaying) 
+            SetCurrentLine();
     }
     private void SetCurrentLine()
     {
