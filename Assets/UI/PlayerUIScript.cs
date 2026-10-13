@@ -16,6 +16,7 @@ public class PlayerUIScript : MonoBehaviour
     [SerializeField] uint maxspeed=10;
     float lastValue;
     bool lastLive;
+    float lastSpeed;
     void Start()
     {
         //for now only replay
@@ -30,7 +31,6 @@ public class PlayerUIScript : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        speedText.text = Math.Round(player.Speed, 2) + "x";
         slider.maxValue = player.LastIndex;
         var idx = player.PlayIndex;
         if (lastValue != idx)
@@ -49,6 +49,16 @@ public class PlayerUIScript : MonoBehaviour
             isLive.enabled= false;
         else
             isLive.enabled = player.IsLiveData;
+
+        var speed = player.Speed;
+        if (!lastSpeed.Equals(speed))
+        {
+            speedSlider.SetValueWithoutNotify(speed);
+            speedText.text = Math.Round(speed, 2) + "x";
+            lastSpeed = speed;
+        }
+        if(!speed.Equals(speedSlider.value))
+            speedSlider.SetValueWithoutNotify(speed);
     }
     private void SetLiveToggle()
     {

@@ -146,6 +146,7 @@ public class AdvancedPlayer : MonoBehaviour
     public void PausePlayer()
     {
         IsPlaying = false;
+        IsLive = false;
     }
     public void LiveInput()
     {
