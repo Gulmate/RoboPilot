@@ -30,7 +30,7 @@ public class AdvancedPlayer : MonoBehaviour
     {
         get { return speed; }
         set {
-            if (!isLive)
+            if (!isLive && value > 0)
                 speed = value;
         }
     }
@@ -134,7 +134,7 @@ public class AdvancedPlayer : MonoBehaviour
         if(data !=null)
             IsPlaying = true;
     }
-    public void StopPlayer()
+    public void PausePlayer()
     {
         IsPlaying = false;
     }

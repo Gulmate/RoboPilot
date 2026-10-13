@@ -8,6 +8,8 @@ using UnityEngine;
 
 public class CSVPlayer : MonoBehaviour
 {
+    [SerializeField] private bool useAdvancePlayer;
+    [SerializeField] private AdvancedPlayer advancePlayer;
     [SerializeField] private bool isPlaybackActive = false;
     [SerializeField] private int playbackIndex = 0;
     [SerializeField] private float currentTime = 0.0f;
@@ -22,7 +24,18 @@ public class CSVPlayer : MonoBehaviour
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        
+        if (useAdvancePlayer)
+        {
+            if (csvFile != null)
+            {
+                ReadIn();
+                advancePlayer.AddHeader(header);
+                foreach(var line in valueLines)
+                {
+                    advancePlayer.AddData(line);
+                }
+            }
+        }
     }
 
     // Update is called once per frame
