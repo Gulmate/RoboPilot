@@ -9,6 +9,10 @@ using UnityEngine;
 public class CSVPlayer : MonoBehaviour
 {
     [SerializeField] private bool useAdvancePlayer;
+    [SerializeField] private bool simulateLive;
+    [SerializeField] private float liveSimulateSpeed = 1.0f;
+    [SerializeField] private float currentSimulateTime = 0.0f;
+    [SerializeField] private int playbackSimulateIndex = 0;
     [SerializeField] private AdvancedPlayer advancePlayer;
     [SerializeField] private bool isPlaybackActive = false;
     [SerializeField] private int playbackIndex = 0;
@@ -30,9 +34,16 @@ public class CSVPlayer : MonoBehaviour
             {
                 ReadIn();
                 advancePlayer.AddHeader(header);
-                foreach(var line in valueLines)
+                if (!simulateLive)
                 {
-                    advancePlayer.AddData(line);
+                    foreach (var line in valueLines)
+                    {
+                        advancePlayer.AddData(line);
+                    }
+                }
+                else
+                {
+                    advancePlayer.LiveInput();
                 }
             }
         }
@@ -41,6 +52,18 @@ public class CSVPlayer : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
+        if (useAdvancePlayer && simulateLive)
+        {
+            currentSimulateTime += Time.deltaTime;
+            if (currentSimulateTime > liveSimulateSpeed)
+            {
+                currentSimulateTime -= liveSimulateSpeed;
+                advancePlayer.AddData(valueLines[playbackSimulateIndex]);
+                playbackSimulateIndex++;
+                if(playbackSimulateIndex >= valueLines.Count)
+                    playbackSimulateIndex = 0;
+            }
+        }
         if (isPlaybackActive){
             if (playbackIndex == 0)
             {
@@ -80,13 +103,13 @@ public class CSVPlayer : MonoBehaviour
             var line = lines[i].Split(",");
             float[] floatLine = new float[line.Length];
 
-            Debug.Log(lines[i]);
+            //Debug.Log(lines[i]);
             for(int j  = 0; j < line.Length; j++)
             {
-                Debug.Log("Teszt" + line[j]);
+                //Debug.Log("Teszt" + line[j]);
                 floatLine[j] = float.Parse(line[j], 
                     CultureInfo.InvariantCulture.NumberFormat);
-                Debug.Log(""+floatLine[j]);
+                //Debug.Log(""+floatLine[j]);
             }
 
             valueLines.Add(floatLine);

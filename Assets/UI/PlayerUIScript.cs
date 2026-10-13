@@ -15,6 +15,7 @@ public class PlayerUIScript : MonoBehaviour
     [SerializeField] Slider speedSlider;
     [SerializeField] uint maxspeed=10;
     float lastValue;
+    bool lastLive;
     void Start()
     {
         //for now only replay
@@ -23,6 +24,7 @@ public class PlayerUIScript : MonoBehaviour
         pause.onClick.AddListener(() => player.PausePlayer());
         SetSpeedSlider();
         SetTimeSlider();
+        SetLiveToggle();
     }
 
     // Update is called once per frame
@@ -36,6 +38,27 @@ public class PlayerUIScript : MonoBehaviour
             slider.SetValueWithoutNotify(idx);
             lastValue = idx;
         }
+        var live = player.IsLive;
+
+        if (lastLive != live)
+        {
+            isLive.SetIsOnWithoutNotify(live);
+            lastLive = live;
+        }
+        if(player.IsLive)
+            isLive.enabled= false;
+        else
+            isLive.enabled = player.IsLiveData;
+    }
+    private void SetLiveToggle()
+    {
+        isLive.SetIsOnWithoutNotify(false);
+        isLive.onValueChanged.AddListener(LiveChanged);
+    }
+    private void LiveChanged(bool newValue)
+    {
+        if(newValue)
+            player.SwitchToLive();
     }
     private void SetTimeSlider()
     {

@@ -2070,6 +2070,7 @@ MonoBehaviour:
   slider: {fileID: 6244027928470177309}
   speedText: {fileID: 6785275750422514897}
   speedSlider: {fileID: 7204074851167813912}
+  maxspeed: 10
 --- !u!1 &7569931795920150664
 GameObject:
   m_ObjectHideFlags: 0
@@ -2558,6 +2559,10 @@ PrefabInstance:
       propertyPath: csvFile
       value: 
       objectReference: {fileID: 4900000, guid: 0cc3f72c23f922c409cff3538d5f42a9, type: 3}
+    - target: {fileID: 5559458163122830011, guid: ecad4a5715ee95842958ff9d2148dbde, type: 3}
+      propertyPath: simulateLive
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 5559458163122830011, guid: ecad4a5715ee95842958ff9d2148dbde, type: 3}
       propertyPath: advancePlayer
       value: 

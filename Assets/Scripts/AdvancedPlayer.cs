@@ -53,6 +53,8 @@ public class AdvancedPlayer : MonoBehaviour
                 isLive = value;
                 IsPlaying = true;
             }
+            else if (value == false)
+                isLive = value;
         }
     }
 
@@ -64,7 +66,7 @@ public class AdvancedPlayer : MonoBehaviour
     }
     public int LastIndex
     {
-        get { return data.Count - 1; }
+        get { return data==null? 0 : data.Count - 1; }
     }
     //TODO: Put the data storage to another class
     [SerializeField] private string[] header = null;
@@ -105,6 +107,13 @@ public class AdvancedPlayer : MonoBehaviour
                     PlayIndex = 0;
                     IsPlaying = false;
                 }
+                if (PlayIndex > LastIndex)
+                {
+                    PlayIndex = LastIndex;
+                    if (isLiveData)
+                        SwitchToLive();
+                }
+
             }
         }
 
@@ -152,6 +161,7 @@ public class AdvancedPlayer : MonoBehaviour
             return;
         CurrentTime = GetTime(idx);
         PlayIndex = idx;
+        IsLive = false;
         if (!IsPlaying) 
             SetCurrentLine();
     }

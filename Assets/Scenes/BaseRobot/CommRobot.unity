@@ -507,10 +507,6 @@ PrefabInstance:
       propertyPath: m_AnchorMax.y
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 9198292862743518334, guid: 89efca4749dc04648b8dfc869a3e6d9a, type: 3}
-      propertyPath: maxspeed
-      value: 10
-      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
