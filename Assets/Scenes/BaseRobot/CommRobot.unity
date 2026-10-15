@@ -257,6 +257,65 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4624158b462f71b4599d90d8c651f882, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RobotRootController
+--- !u!1 &422415531
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 422415532}
+  - component: {fileID: 422415533}
+  - component: {fileID: 422415534}
+  m_Layer: 0
+  m_Name: TCP
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &422415532
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 422415531}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -0.55642, y: -0, z: 6.79596}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &422415533
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 422415531}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a4c282c1d85e0e741803174ae62b49ef, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TCPClientScript
+  hostName: localhost
+  port: 8052
+--- !u!114 &422415534
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 422415531}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f86e673ad385a4946a5c017bd837ce0d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TestTCPServer
 --- !u!1 &680688576
 GameObject:
   m_ObjectHideFlags: 0
@@ -495,6 +554,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 5744938696834683041, guid: 89efca4749dc04648b8dfc869a3e6d9a, type: 3}
+      propertyPath: liveSimulateSpeed
+      value: 0.1
+      objectReference: {fileID: 0}
     - target: {fileID: 5913676758573064647, guid: 89efca4749dc04648b8dfc869a3e6d9a, type: 3}
       propertyPath: m_AnchorMax.y
       value: 0
@@ -520,3 +583,4 @@ SceneRoots:
   - {fileID: 17735941}
   - {fileID: 2171852862233677989}
   - {fileID: 1558849802}
+  - {fileID: 422415532}
