@@ -1,4 +1,7 @@
 using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
 using System.Net;
 using System.Net.Sockets;
 using System.Text;
@@ -12,19 +15,35 @@ public class TestTCPServer : MonoBehaviour
     private TcpClient connectedTcpClient;
     private float time = 0;
 
+    private bool connected = false;
+    [SerializeField] private TextAsset csvFile;
+    public string[] header;
+    public List<TCPJointMessage> valueLines;
+    [SerializeField] private int playbackSimulateIndex = 0;
+
     void Start()
     {
         tcpListenerThread = new Thread(new ThreadStart(ListenForIncomingRequests));
         tcpListenerThread.IsBackground = true;
         tcpListenerThread.Start();
+
+        ReadIn();
     }
     void Update()
     {
         time += Time.deltaTime;
-        if (time > 10)
+        if (time > 1)
         {
-            SendMessage();
-            time-= 10;
+            //SendMessage();
+            time-= 1;
+            if (connected)
+            {
+                var message = JsonUtility.ToJson(valueLines[playbackSimulateIndex]);
+                SendTCPMessage(message);
+                playbackSimulateIndex++;
+                if (playbackSimulateIndex >= valueLines.Count)
+                    playbackSimulateIndex = 0;
+            }
         }
     }
     void OnDestroy()
@@ -54,6 +73,7 @@ public class TestTCPServer : MonoBehaviour
                             Array.Copy(bytes, 0, incomingData, 0, length);
                             string clientMessage = Encoding.ASCII.GetString(incomingData);
                             Debug.Log("Client message received: " + clientMessage);
+                            connected = true;
                         }
                     }
                 }
@@ -65,7 +85,7 @@ public class TestTCPServer : MonoBehaviour
         }
     }
 
-    private void SendMessage()
+    private void SendTCPMessage(string message)
     {
         if (connectedTcpClient == null)
         {
@@ -77,15 +97,39 @@ public class TestTCPServer : MonoBehaviour
             NetworkStream stream = connectedTcpClient.GetStream();
             if (stream.CanWrite)
             {
-                string serverMessage = "This is a message from your server.";
+                //string serverMessage = "This is a message from your server.";
+                string serverMessage = message;
                 byte[] serverMessageAsByteArray = Encoding.UTF8.GetBytes(serverMessage + "\n");
                 stream.Write(serverMessageAsByteArray, 0, serverMessageAsByteArray.Length);
                 Debug.Log("Server sent message: " + serverMessage);
+                //stream.Write(serverMessageAsByteArray, 0, serverMessageAsByteArray.Length);
+                //Debug.Log("Server sent message: " + serverMessage);
             }
         }
         catch (SocketException socketException)
         {
             Debug.Log("SocketException: " + socketException.ToString());
+        }
+    }
+    public void ReadIn()
+    {
+        string[] lines = csvFile.text.Split("\n")
+            .Where(line => !string.IsNullOrWhiteSpace(line)).ToArray();
+        header = lines[0].Split(",");
+        for (int i = 1; i < lines.Length; i++)
+        {
+            var line = lines[i].Split(",");
+            float[] floatLine = new float[line.Length];
+
+            for (int j = 0; j < line.Length; j++)
+            {
+                floatLine[j] = float.Parse(line[j],
+                    CultureInfo.InvariantCulture.NumberFormat);
+            }
+
+            TCPJointMessage tcpJoinDatas = new();
+            tcpJoinDatas.joinValues = floatLine;
+            valueLines.Add(tcpJoinDatas);
         }
     }
 }

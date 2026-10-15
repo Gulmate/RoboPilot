@@ -257,6 +257,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4624158b462f71b4599d90d8c651f882, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RobotRootController
+--- !u!114 &122068138 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 349283887037441136, guid: 89efca4749dc04648b8dfc869a3e6d9a, type: 3}
+  m_PrefabInstance: {fileID: 2171852862233677989}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 09192e9201e125f4b9933450e0a4d0d7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AdvancedPlayer
 --- !u!1 &422415531
 GameObject:
   m_ObjectHideFlags: 0
@@ -268,6 +279,7 @@ GameObject:
   - component: {fileID: 422415532}
   - component: {fileID: 422415533}
   - component: {fileID: 422415534}
+  - component: {fileID: 422415535}
   m_Layer: 0
   m_Name: TCP
   m_TagString: Untagged
@@ -297,7 +309,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 422415531}
-  m_Enabled: 0
+  m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: a4c282c1d85e0e741803174ae62b49ef, type: 3}
   m_Name: 
@@ -316,6 +328,24 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f86e673ad385a4946a5c017bd837ce0d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TestTCPServer
+  csvFile: {fileID: 4900000, guid: 0cc3f72c23f922c409cff3538d5f42a9, type: 3}
+  header: []
+  valueLines: []
+  playbackSimulateIndex: 0
+--- !u!114 &422415535
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 422415531}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5186de301763c014c9f90fa867ea90d7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TCPClientPlayerRelayer
+  tcpClient: {fileID: 422415533}
+  player: {fileID: 122068138}
 --- !u!1 &680688576
 GameObject:
   m_ObjectHideFlags: 0

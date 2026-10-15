@@ -34,6 +34,7 @@ public class CSVPlayer : MonoBehaviour
             {
                 ReadIn();
                 advancePlayer.AddHeader(header);
+                /*
                 if (!simulateLive)
                 {
                     foreach (var line in valueLines)
@@ -45,6 +46,7 @@ public class CSVPlayer : MonoBehaviour
                 {
                     advancePlayer.LiveInput();
                 }
+                */
             }
         }
     }
@@ -52,6 +54,7 @@ public class CSVPlayer : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
+        /*
         if (useAdvancePlayer && simulateLive)
         {
             currentSimulateTime += Time.deltaTime;
@@ -64,6 +67,7 @@ public class CSVPlayer : MonoBehaviour
                     playbackSimulateIndex = 0;
             }
         }
+        */
         if (isPlaybackActive){
             if (playbackIndex == 0)
             {
