@@ -23,6 +23,7 @@ public class PlayerUIScript : MonoBehaviour
         isLive.enabled = false;
         start.onClick.AddListener(()=>player.StartPlayer());
         pause.onClick.AddListener(() => player.PausePlayer());
+        stop.onClick.AddListener(() => player.StopPlayer());
         SetSpeedSlider();
         SetTimeSlider();
         SetLiveToggle();

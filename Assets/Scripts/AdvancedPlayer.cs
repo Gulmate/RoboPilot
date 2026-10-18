@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -6,11 +7,10 @@ public class AdvancedPlayer : MonoBehaviour
     [SerializeField] private JointNameMapper mapper;
     [SerializeField] private RobotRootController robotController;
 
-    [SerializeField] private bool isPlaying = false;
     public bool IsPlaying
     {
-        get { return isPlaying; }
-        private set { isPlaying = value; }
+        get { return State == PlayerState.PlayLive || State == PlayerState.PlayLiveable || State == PlayerState.Play; }
+        private set { }
     }
 
     [SerializeField] private float currentTime = 0.0f;
@@ -30,34 +30,24 @@ public class AdvancedPlayer : MonoBehaviour
     {
         get { return speed; }
         set {
-            if (!isLive && value > 0)
+            if (State != PlayerState.PlayLive && value > 0)
                 speed = value;
         }
     }
 
-    [SerializeField] private bool isLiveData = false;
     public bool IsLiveData
     {
-        get { return isLiveData; }
-        private set { isLiveData = value; }
+        get { return State == PlayerState.PlayLive || State == PlayerState.PlayLiveable || State == PlayerState.PausedLiveable; }
+        private set { }
     }
 
-    [SerializeField] private bool isLive = false;
     public bool IsLive
     {
-        get { return isLive; }
-        private set {
-            if (value == true && IsLiveData)
-            {
-                Speed = 1.0f;
-                isLive = value;
-                IsPlaying = true;
-            }
-            else if (value == false)
-                isLive = value;
-        }
+        get { return State == PlayerState.PlayLive; }
+        private set { }
     }
 
+    //Next frameIdx
     [SerializeField] private int playIndex = 0;
     public int PlayIndex
     {
@@ -68,64 +58,38 @@ public class AdvancedPlayer : MonoBehaviour
     {
         get { return data==null? 0 : data.Count - 1; }
     }
+
+    [SerializeField] private PlayerState state = PlayerState.Paused;
+    public PlayerState State
+    {
+        get { return state; }
+        private set { 
+            if(state != value){
+                if(value == PlayerState.PlayLive)
+                    Speed = 1.0f;
+                state = value;
+                stateChanged?.Invoke(value);
+            }
+        }
+    }
+
+    public Action<PlayerState> stateChanged;
+
     //TODO: Put the data storage to another class
     [SerializeField] private string[] header = null;
     [SerializeField] private List<float[]> data = null;
 
     void Update()
     {
-        if (IsPlaying)
-        {
-            if (IsLive)
-            {
-                var lastIdx = LastIndex;
-                if (lastIdx != PlayIndex)
-                {
-                    SetCurrentLine();
-                    PlayIndex = lastIdx;
-                }
-            }
-            else
-            {
-                if (PlayIndex == 0)
-                {
-                    SetCurrentLine();
-                    CurrentTime = GetTime(PlayIndex);
-                    PlayIndex++;
-                }
-                else
-                {
-                    CurrentTime += Time.deltaTime * Speed;
-                    if (GetTime(PlayIndex) <= CurrentTime)
-                    {
-                        SetCurrentLine();
-                        PlayIndex++;
-                    }
-                }
-                if (PlayIndex > LastIndex && !IsLiveData)
-                {
-                    PlayIndex = 0;
-                    IsPlaying = false;
-                }
-                if (PlayIndex > LastIndex)
-                {
-                    PlayIndex = LastIndex;
-                    if (isLiveData)
-                        SwitchToLive();
-                }
-
-            }
-        }
-
+        PlayerUpdate();
     }
     public void Reset()
     {
-        IsLive = false;
-        IsLiveData = false;
-        IsPlaying = false;
         CurrentTime = 0.0f;
         Speed = 1.0f;
         PlayIndex = 0;
+
+        State = PlayerState.Paused;
     }
 
     public void AddHeader(string[] newHeader)
@@ -140,21 +104,83 @@ public class AdvancedPlayer : MonoBehaviour
     }
     public void StartPlayer()
     {
-        if(data !=null)
-            IsPlaying = true;
+        switch (State)
+        {
+            case PlayerState.Paused:
+            case PlayerState.Play:
+                State = PlayerState.Play;
+                break;
+            case PlayerState.PausedLiveable:
+            case PlayerState.PlayLiveable:
+                State = PlayerState.PlayLiveable;
+                break;
+            case PlayerState.PlayLive:
+                break;
+        }
     }
     public void PausePlayer()
     {
-        IsPlaying = false;
-        IsLive = false;
+        switch (State)
+        {
+            case PlayerState.Paused:
+            case PlayerState.Play:
+                State = PlayerState.Paused;
+                break;
+            case PlayerState.PausedLiveable:
+            case PlayerState.PlayLiveable:
+            case PlayerState.PlayLive:
+                State = PlayerState.PausedLiveable;
+                break;
+        }
     }
+
+    public void StopPlayer()
+    {
+        switch (State)
+        {
+            case PlayerState.Paused:
+            case PlayerState.Play:
+                State = PlayerState.Paused;
+                JumpTo(0);
+                break;
+            case PlayerState.PausedLiveable:
+            case PlayerState.PlayLiveable:
+            case PlayerState.PlayLive:
+                State = PlayerState.PausedLiveable;
+                JumpTo(0);
+                break;
+        }
+    }
+
     public void LiveInput()
     {
-        IsLiveData = true;
+        switch (State)
+        {
+            case PlayerState.Paused:
+                State = PlayerState.PausedLiveable;
+                break;
+            case PlayerState.Play:
+                State = PlayerState.PlayLiveable;
+                break;
+            case PlayerState.PausedLiveable:
+            case PlayerState.PlayLiveable:
+            case PlayerState.PlayLive:
+                break;
+        }
     }
     public void SwitchToLive()
     {
-        IsLive = true;
+        switch (State)
+        {
+            case PlayerState.Paused:
+            case PlayerState.Play:
+                break;
+            case PlayerState.PausedLiveable:
+            case PlayerState.PlayLiveable:
+            case PlayerState.PlayLive:
+                State = PlayerState.PlayLive;
+                break;
+        }
     }
     public void JumpTo(int idx)
     {
@@ -162,9 +188,21 @@ public class AdvancedPlayer : MonoBehaviour
             return;
         CurrentTime = GetTime(idx);
         PlayIndex = idx;
-        IsLive = false;
-        if (!IsPlaying) 
-            SetCurrentLine();
+
+        switch (State)
+        {
+            case PlayerState.Paused:
+            case PlayerState.Play:
+            case PlayerState.PausedLiveable:
+            case PlayerState.PlayLiveable:
+                SetCurrentLine();
+                break;
+
+            case PlayerState.PlayLive:
+                SetCurrentLine();
+                State = PlayerState.PlayLiveable;
+                break;
+        }
     }
     private void SetCurrentLine()
     {
@@ -198,4 +236,62 @@ public class AdvancedPlayer : MonoBehaviour
     {
         return GetData(idx)[0];
     }
+
+    public enum PlayerState
+    {
+        Paused,
+        PausedLiveable,
+        Play,
+        PlayLiveable,
+        PlayLive
+    }
+    private void PlayerUpdate()
+    {
+        switch (State)
+        {
+            case PlayerState.Paused:
+                break;
+
+            case PlayerState.Play:
+                CurrentTime += Time.deltaTime * Speed;
+                if (GetTime(PlayIndex) <= CurrentTime)
+                {
+                    SetCurrentLine();
+                    PlayIndex++;
+                }
+                if (PlayIndex > LastIndex)
+                {
+                    PlayIndex = 0;
+                    State = PlayerState.Paused;
+                }
+                break;
+
+            case PlayerState.PausedLiveable:
+                break;
+
+            case PlayerState.PlayLiveable:
+                CurrentTime += Time.deltaTime * Speed;
+                if (GetTime(PlayIndex) <= CurrentTime)
+                {
+                    SetCurrentLine();
+                    PlayIndex++;
+                }
+                if (PlayIndex > LastIndex)
+                {
+                    PlayIndex = LastIndex;
+                    SwitchToLive();
+                }
+                break;
+
+            case PlayerState.PlayLive:
+                var lastIdx = LastIndex;
+                if (lastIdx != PlayIndex)
+                {
+                    SetCurrentLine();
+                    PlayIndex = lastIdx;
+                }
+                break;
+        }
+    }
+
 }
