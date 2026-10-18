@@ -37,8 +37,18 @@ public class TCPClientPlayerRelayer : MonoBehaviour
     {
         try
         {
-            var values = JsonUtility.FromJson<TCPJointMessage>(message);
-            player.AddData(values.joinValues); 
+            if (message.Contains("jointValues"))
+            {
+                var values = JsonUtility.FromJson<TCPJointMessage>(message);
+                player.AddData(values.jointValues);
+                Debug.Log("Data line recived via TCP");
+            }
+            else if (message.Contains("jointNames"))
+            {
+                var values = JsonUtility.FromJson<TCPJointNameMessage>(message);
+                player.AddHeader(values.jointNames);
+                Debug.Log("Header recived via TCP");
+            }
         }
         catch(Exception e) {
             Debug.LogWarning("Test server got exception: "+e);
@@ -50,5 +60,11 @@ public class TCPClientPlayerRelayer : MonoBehaviour
 [Serializable]
 public struct TCPJointMessage
 {
-    public float[] joinValues;
+    public float[] jointValues;
+}
+
+[Serializable]
+public struct TCPJointNameMessage
+{
+    public string[] jointNames;
 }

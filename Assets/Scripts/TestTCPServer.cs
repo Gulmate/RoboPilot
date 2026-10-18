@@ -17,9 +17,10 @@ public class TestTCPServer : MonoBehaviour
 
     private bool connected = false;
     [SerializeField] private TextAsset csvFile;
-    public string[] header;
+    public TCPJointNameMessage headerLine;
     public List<TCPJointMessage> valueLines;
     [SerializeField] private int playbackSimulateIndex = 0;
+    private bool headerSent = false;
 
     void Start()
     {
@@ -38,11 +39,20 @@ public class TestTCPServer : MonoBehaviour
             time-= 1;
             if (connected)
             {
-                var message = JsonUtility.ToJson(valueLines[playbackSimulateIndex]);
-                SendTCPMessage(message);
-                playbackSimulateIndex++;
-                if (playbackSimulateIndex >= valueLines.Count)
-                    playbackSimulateIndex = 0;
+                if(!headerSent)
+                {
+                    var message = JsonUtility.ToJson(headerLine);
+                    SendTCPMessage(message);
+                    headerSent = true;
+                }
+                else
+                {
+                    var message = JsonUtility.ToJson(valueLines[playbackSimulateIndex]);
+                    SendTCPMessage(message);
+                    playbackSimulateIndex++;
+                    if (playbackSimulateIndex >= valueLines.Count)
+                        playbackSimulateIndex = 0;
+                }
             }
         }
     }
@@ -115,7 +125,9 @@ public class TestTCPServer : MonoBehaviour
     {
         string[] lines = csvFile.text.Split("\n")
             .Where(line => !string.IsNullOrWhiteSpace(line)).ToArray();
-        header = lines[0].Split(",");
+        string[] header = lines[0].Split(",");
+        headerLine = new();
+        headerLine.jointNames = header;
         for (int i = 1; i < lines.Length; i++)
         {
             var line = lines[i].Split(",");
@@ -128,7 +140,7 @@ public class TestTCPServer : MonoBehaviour
             }
 
             TCPJointMessage tcpJoinDatas = new();
-            tcpJoinDatas.joinValues = floatLine;
+            tcpJoinDatas.jointValues = floatLine;
             valueLines.Add(tcpJoinDatas);
         }
     }
