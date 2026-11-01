@@ -1,6 +1,7 @@
-using UnityEngine;
 using System;
 using Unity.Robotics.UrdfImporter;
+using UnityEngine;
+using UnityEngine.UIElements;
 
 public class RobotRootController : MonoBehaviour
 {
@@ -31,7 +32,11 @@ public class RobotRootController : MonoBehaviour
 
     public void RotateJointRad(string jointName,float angleRad)
     {
-        RotateJointDeg(jointName, angleRad * Mathf.Rad2Deg);
+        var joint = FindJoint(jointName);
+        if (joint != null)
+        {
+            joint.RotateJointRad(angleRad);
+        }
 
     }
     public void RotateJointDeg(string jointName, float angle)
@@ -39,11 +44,7 @@ public class RobotRootController : MonoBehaviour
         var joint = FindJoint(jointName);
         if (joint != null)
         {
-            joint.transform.localRotation =
-                joint.initialLocalRotation *
-                Quaternion.AngleAxis(
-                    angle,
-                    joint.axisLocal);
+            joint.RotateJointDeg(angle);
         }
     }
     public RobotJoint FindJoint(string jointName)
@@ -51,10 +52,12 @@ public class RobotRootController : MonoBehaviour
         foreach (var joint in GetComponentsInChildren<RobotJoint>())
         {
             if (joint.jointName.Equals(jointName)) { return joint; }
+            /* Remove to test name mapper
             var name = jointName.ToLower().Replace(" ", "_").Trim();
             if(!name.Contains("_joint")) 
                 name+="_joint";
             if (joint.jointName.Equals(name)) { return joint; }
+            */
         }
         Debug.LogWarning("Joint not found: "+jointName);
         return null;
@@ -64,9 +67,7 @@ public class RobotRootController : MonoBehaviour
     {
         foreach(var joint in GetComponentsInChildren<RobotJoint>())
         {
-            var go = joint.gameObject;
-            go.transform.localPosition = joint.initialLocalPosition;
-            go.transform.localRotation = joint.initialLocalRotation;
+            joint.ResetJoint();
         }
     }
     public void Scipt2()

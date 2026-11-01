@@ -26,6 +26,23 @@ public class RobotJoint : MonoBehaviour
     {
         
     }
+    public void ResetJoint()
+    {
+        transform.localPosition = initialLocalPosition;
+        transform.localRotation = initialLocalRotation;
+    }
+    public void RotateJointDeg(float angle)
+    {
+        transform.localRotation =
+            initialLocalRotation *
+            Quaternion.AngleAxis(
+                angle,
+                axisLocal);
+    }
+    public void RotateJointRad(float angleRad)
+    {
+        RotateJointDeg(angleRad * Mathf.Rad2Deg);
+    }
 }
 public enum JointType
 {
