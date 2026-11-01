@@ -6,6 +6,9 @@ using UnityEngine.UI;
 public class PlayerUIScript : MonoBehaviour
 {
     [SerializeField] AdvancedPlayer player;
+    [SerializeField] TCPClientScript tCPClient;
+    [SerializeField] Button connect;
+    [SerializeField] Button selecMapping;
     [SerializeField] Button start;
     [SerializeField] Button pause;
     [SerializeField] Button stop;
@@ -17,16 +20,22 @@ public class PlayerUIScript : MonoBehaviour
     float lastValue;
     bool lastLive;
     float lastSpeed;
+
+    public Action OnOpenFilePicker;
+
     void Start()
     {
         //for now only replay
         isLive.enabled = false;
+        connect.onClick.AddListener(() => Connect());
+        selecMapping.onClick.AddListener(() => OnOpenFilePicker?.Invoke());
         start.onClick.AddListener(()=>player.StartPlayer());
         pause.onClick.AddListener(() => player.PausePlayer());
         stop.onClick.AddListener(() => player.StopPlayer());
         SetSpeedSlider();
         SetTimeSlider();
         SetLiveToggle();
+        tCPClient.OnDisconnected += Disconnect;
     }
 
     // Update is called once per frame
@@ -60,6 +69,15 @@ public class PlayerUIScript : MonoBehaviour
         }
         if(!speed.Equals(speedSlider.value))
             speedSlider.SetValueWithoutNotify(speed);
+    }
+    private void Connect()
+    {
+        connect.enabled = false;
+        tCPClient.StartConnection();
+    }
+    private void Disconnect()
+    {
+        connect.enabled = true;
     }
     private void SetLiveToggle()
     {

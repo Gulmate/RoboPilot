@@ -12,6 +12,8 @@ public class TCPClientScript : MonoBehaviour
     [SerializeField] public string hostName;
     [SerializeField] public uint port;
 
+    public Action OnConnected;
+    public Action OnDisconnected;
     public Action<string> OnMessageReceived;
     public bool Connected { 
         get 
@@ -26,6 +28,7 @@ public class TCPClientScript : MonoBehaviour
     private StreamWriter writer;
     private CancellationTokenSource cancellation = null;
     private readonly ConcurrentQueue<string> pendingMessages = new ConcurrentQueue<string>();
+    private readonly ConcurrentQueue<Action> mainThreadActions = new ConcurrentQueue<Action>();
     private float time;
 
     /// <summary>
@@ -79,7 +82,7 @@ public class TCPClientScript : MonoBehaviour
 
     private void Start()
     {
-        StartConnection();
+        //StartConnection();
     }
 
     /// <summary>
@@ -92,6 +95,11 @@ public class TCPClientScript : MonoBehaviour
         {
             OnMessageReceived?.Invoke(message);
             Debug.Log("Server message received: " + message);
+        }
+
+        while (mainThreadActions.TryDequeue(out Action action))
+        {
+            action?.Invoke();
         }
 
         time += Time.deltaTime;
@@ -127,6 +135,7 @@ public class TCPClientScript : MonoBehaviour
             };
 
             Debug.Log("Connected to " + hostName + ":" + port);
+            mainThreadActions.Enqueue(OnConnected);
 
             while (!cancellation.IsCancellationRequested)
             {
@@ -241,5 +250,6 @@ public class TCPClientScript : MonoBehaviour
             socketConnection.Close();
             socketConnection = null;
         }
+        mainThreadActions.Enqueue(OnDisconnected);
     }
 }

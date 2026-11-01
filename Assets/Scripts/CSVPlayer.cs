@@ -32,6 +32,7 @@ public class CSVPlayer : MonoBehaviour
         {
             if (csvFile != null)
             {
+                /*
                 ReadIn();
                 /*
                 advancePlayer.AddHeader(header);
