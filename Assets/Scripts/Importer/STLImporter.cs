@@ -4,10 +4,15 @@ using System.IO;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-public class STLImporter : MonoBehaviour
+public class STLImporter : ReadFileAbstract
 {
     [SerializeField] private float scale = 1f;
 
+
+    public override void ReadFile(string file, string path)
+    {
+        LoadFile(path);
+    }
     //TODO: Move LoadFile to other class
     public GameObject LoadFile(string path)
     {

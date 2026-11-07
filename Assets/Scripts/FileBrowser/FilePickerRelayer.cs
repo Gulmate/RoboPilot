@@ -1,13 +1,11 @@
 using System;
 using System.IO;
-using Unity.Loading;
 using UnityEngine;
 
-public class FilePickerSTLImporterRelayer : MonoBehaviour
+public class FilePickerRelayer : MonoBehaviour
 {
-
     [SerializeField] RuntimeFilePicker filePicker;
-    [SerializeField] STLImporter STLImporter;
+    [SerializeField] ReadFileAbstract fileReader;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
@@ -17,7 +15,7 @@ public class FilePickerSTLImporterRelayer : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-
+        
     }
     private void FileSelected(string filepath)
     {
@@ -29,7 +27,8 @@ public class FilePickerSTLImporterRelayer : MonoBehaviour
 
         try
         {
-            STLImporter.LoadFile(filepath);
+            string text = File.ReadAllText(filepath);
+            fileReader.ReadFile(text, filepath);
         }
         catch (Exception exception)
         {
