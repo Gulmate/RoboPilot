@@ -251,7 +251,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 689305295}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: b513b1abf0427334da7d0c18206ad7df, type: 3}
   m_Name: 
@@ -395,6 +395,66 @@ MonoBehaviour:
     m_VarianceClampScale: 0.9
     m_ContrastAdaptiveSharpening: 0
   m_Version: 2
+--- !u!1 &1467499845
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1467499847}
+  - component: {fileID: 1467499846}
+  - component: {fileID: 1467499848}
+  m_Layer: 0
+  m_Name: URDFReader
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1467499846
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1467499845}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dbf47b556c699b84c9be8b754ed716a9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::URDFReader
+  stlImporter: {fileID: 689305297}
+--- !u!4 &1467499847
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1467499845}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0.49102, y: 0, z: 0.15837}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1467499848
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1467499845}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b513b1abf0427334da7d0c18206ad7df, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FilePickerRelayer
+  filePicker: {fileID: 2266577614453181024}
+  fileReader: {fileID: 1467499846}
 --- !u!1 &1956588412
 GameObject:
   m_ObjectHideFlags: 0
@@ -636,7 +696,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2856953129141634791, guid: a9bf89c44c0af2c43ac26eb5ea5b638d, type: 3}
       propertyPath: 'allowedExtensions.Array.data[0]'
-      value: .stl
+      value: .urdf
       objectReference: {fileID: 0}
     - target: {fileID: 3558816755745653780, guid: a9bf89c44c0af2c43ac26eb5ea5b638d, type: 3}
       propertyPath: m_AnchorMax.x
@@ -648,7 +708,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7382494111155500000, guid: a9bf89c44c0af2c43ac26eb5ea5b638d, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: 0.00038623725
+      value: 0.000034824243
       objectReference: {fileID: 0}
     - target: {fileID: 8033097784700870882, guid: a9bf89c44c0af2c43ac26eb5ea5b638d, type: 3}
       propertyPath: m_Name
@@ -699,3 +759,4 @@ SceneRoots:
   - {fileID: 2266577614453181023}
   - {fileID: 689305296}
   - {fileID: 223072625}
+  - {fileID: 1467499847}
