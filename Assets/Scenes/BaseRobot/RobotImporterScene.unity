@@ -207,8 +207,8 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 689305296}
-  - component: {fileID: 689305298}
   - component: {fileID: 689305297}
+  - component: {fileID: 689305299}
   m_Layer: 0
   m_Name: STLImporter
   m_TagString: Untagged
@@ -244,7 +244,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::STLReader
   scale: 1
---- !u!114 &689305298
+--- !u!114 &689305299
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -253,11 +253,11 @@ MonoBehaviour:
   m_GameObject: {fileID: 689305295}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 9fb8015a8a7388e408ec7a5cee2250d2, type: 3}
+  m_Script: {fileID: 11500000, guid: b513b1abf0427334da7d0c18206ad7df, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::FilePickerSTLReaderRelayer
+  m_EditorClassIdentifier: Assembly-CSharp::FilePickerRelayer
   filePicker: {fileID: 2266577614453181024}
-  STLImporter: {fileID: 689305297}
+  fileReader: {fileID: 689305297}
 --- !u!1 &1303405033
 GameObject:
   m_ObjectHideFlags: 0
@@ -648,7 +648,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7382494111155500000, guid: a9bf89c44c0af2c43ac26eb5ea5b638d, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: 0.0009569623
+      value: 0.00038623725
       objectReference: {fileID: 0}
     - target: {fileID: 8033097784700870882, guid: a9bf89c44c0af2c43ac26eb5ea5b638d, type: 3}
       propertyPath: m_Name
