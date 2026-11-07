@@ -101,8 +101,8 @@ public class RuntimeFilePicker : MonoBehaviour
             return;
         }
 
-        isOpen = false;
-        Closed?.Invoke();
+        //isOpen = false;
+        //Closed?.Invoke();
         FileSelected?.Invoke(path);
     }
 

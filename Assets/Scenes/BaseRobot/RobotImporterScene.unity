@@ -243,7 +243,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3ef1a519c49c9924b836b9e63fa54252, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::STLReader
-  basePart: {fileID: 2842091975695116545, guid: 08eb1c9728ba6bf4697f9762cdc3a02f, type: 3}
   scale: 1
 --- !u!114 &689305298
 MonoBehaviour:
@@ -649,7 +648,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7382494111155500000, guid: a9bf89c44c0af2c43ac26eb5ea5b638d, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: 0.0007932882
+      value: 0.0009569623
       objectReference: {fileID: 0}
     - target: {fileID: 8033097784700870882, guid: a9bf89c44c0af2c43ac26eb5ea5b638d, type: 3}
       propertyPath: m_Name
