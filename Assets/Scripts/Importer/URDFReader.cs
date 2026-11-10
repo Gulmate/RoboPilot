@@ -12,7 +12,7 @@ public class URDFReader : ReadFileAbstract
     private Dictionary<string, Color> colors = new Dictionary<string, Color>();
     public Dictionary<string, Color> Colors {  get { return colors; } }
 
-    private string filePath;
+    private string _filePath;
     public override void ReadFile(string file, string path)
     {
         if (!string.Equals(Path.GetExtension(path), ".urdf",
@@ -28,7 +28,7 @@ public class URDFReader : ReadFileAbstract
             return;
         }
         try {
-            filePath = path;
+            _filePath = path;
             CreateRobot(file);
         }
         catch(Exception e) {
@@ -164,12 +164,80 @@ public class URDFReader : ReadFileAbstract
     private GameObject CreatePart(string linkName, GameObject parent,
         Dictionary<string, XElement> joints, Dictionary<string, XElement> links)
     {
-        var linkGameObject = new GameObject(linkName);
+        GameObject linkGameObject;
+        var stlpath = GetSTLPath(links[linkName]);
+        if (string.IsNullOrEmpty(stlpath))
+        {
+            linkGameObject = new GameObject(linkName);
+        }
+        else
+        {
+            linkGameObject = stlImporter.LoadFile(stlpath);
+            SetPartColor(linkGameObject, links[linkName]);
+        }
+        linkGameObject.name = linkName;
         linkGameObject.transform.parent = parent.transform;
         //Todo create link and joint component
         return linkGameObject;
     }
-    private string getSTLPath(XElement link) => "";
+
+    private string GetSTLPath(XElement link) {
+        var path = "";
+        var linkName = GetAttribute(link,"link name", "name");
+        try
+        {
+            var packageFolder = Path.GetDirectoryName(_filePath);
+            var mesh = link.Element("visual").Element("geometry").Element("mesh");
+            var meshPath = GetAttribute(mesh, "link mesh", "filename");
+            meshPath = meshPath.Substring(10); // cut the "package://"
+            path = Path.Combine(packageFolder, meshPath);
+        }
+        catch(Exception e)
+        {
+            Debug.LogWarning("URDFReader Cant find "+ linkName + "'s mesh path in stl file path getter: " + e.Message);
+        }
+        return path;
+    }
+
+    private void SetPartColor(GameObject linkGameObject, XElement link)
+    {
+        var renderer = linkGameObject.GetComponent<Renderer>();
+        if (renderer != null)
+        {
+            var color = GetColor(link);
+            var material = renderer.material;
+
+            if (material.HasProperty("_BaseColor"))
+                material.SetColor("_BaseColor", color);
+            else if (material.HasProperty("_Color"))
+                material.SetColor("_Color", color);
+            else
+                Debug.LogWarning("URDFReader: Material on " + renderer.name + " has no supported color property.");
+
+            // Set some Property for better appearance
+            material.SetFloat("_Metallic", 0.75f);
+            material.SetFloat("_Smoothness", 0.75f);
+        }
+        else
+            Debug.LogWarning("Renderer not found");
+    }
+
+    private Color GetColor(XElement link)
+    {
+        var color = Color.orange;
+        var linkName = GetAttribute(link, "link name", "name");
+        try
+        {
+            var material = link.Element("visual").Element("material");
+            var colorname = GetAttribute(material, "link material", "name");
+            color = Colors[colorname];
+        }
+        catch (Exception e)
+        {
+            Debug.LogWarning("URDFReader Cant find " + linkName + "'s color name: " + e.Message);
+        }
+        return color;
+    }
 
     private RobotLink CreateRobotLink(XElement link, XElement joint) => null;
 
@@ -186,10 +254,26 @@ public class URDFReader : ReadFileAbstract
         var colors = new Dictionary<string, Color>();
         foreach (var (colorName,material) in materials)
         {
-            // TODO: Create Colors from Color element rgba attributes
-
+            string rgbaString = GetAttribute(material.Element("color"), colorName + " material color", "rgba");
+            var colorValues = ConvertToFloatList(rgbaString);
+            if (colorValues.Count == 4){
+                colors.Add(colorName, new Color(colorValues[0], colorValues[1], colorValues[2], colorValues[3]));
+            }
+            else
+                Debug.LogWarning("URDFReader Can't parse " + colorName +" color");
         }
         return colors;
+    }
+
+    private List<float> ConvertToFloatList(string floatListInString)
+    {
+        var list = new List<float>();
+        floatListInString = floatListInString.Replace(".", ",");
+        foreach (var floatString in floatListInString.Split(" "))
+        {
+            list.Add(float.Parse(floatString));
+        }
+        return list;
     }
 
 }
