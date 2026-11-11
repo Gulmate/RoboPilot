@@ -59,7 +59,7 @@ public class URDFReader : ReadFileAbstract
 
         var jointElements = GetElements(robotElement, "joint");
 
-        var childParentPairs = GetChildParents(jointElements, linkElements);
+        var (childParentPairs, linkJointPairs) = GetChildParentsAndLinkJoints(jointElements, linkElements);
 
         var createdLinks = new Dictionary<string, GameObject>();
 
@@ -67,7 +67,8 @@ public class URDFReader : ReadFileAbstract
         var parentsOnly = GetNotChild(linkElements, childParentPairs);
         foreach(var parent in parentsOnly)
         {
-            createdLinks.Add(parent, CreatePart(parent, root, jointElements, linkElements));
+            var newParentOnlyPart = CreatePart(parent, root, jointElements, linkElements, linkJointPairs);
+            createdLinks.Add(parent, newParentOnlyPart);
         }
 
         // Iterate until there is an uncreated child 
@@ -80,7 +81,8 @@ public class URDFReader : ReadFileAbstract
                 //If there is a child that parent is already created create the child
                 if (createdLinks.ContainsKey(parentName))
                 {
-                    createdLinks.Add(childName, CreatePart(childName, createdLinks[parentName], jointElements, linkElements));
+                    var newPart = CreatePart(childName, createdLinks[parentName], jointElements, linkElements, linkJointPairs);
+                    createdLinks.Add(childName, newPart);
                     removed = childName;
                     break;
                 }
@@ -122,9 +124,10 @@ public class URDFReader : ReadFileAbstract
         return att.Value;
     }
 
-    private Dictionary<string, string> GetChildParents(Dictionary<string, XElement> joints, Dictionary<string, XElement> links)
+    private (Dictionary<string, string>, Dictionary<string, string>) GetChildParentsAndLinkJoints(Dictionary<string, XElement> joints, Dictionary<string, XElement> links)
     {
         var pairs = new Dictionary<string, string>();
+        var linkJoints = new Dictionary<string, string>();
 
         foreach (var joint in joints)
         {
@@ -143,12 +146,17 @@ public class URDFReader : ReadFileAbstract
                 throw new Exception("Parent link (" + parentName + ") referred in " + joint.Key + " does NOT exists");
 
             if(pairs.ContainsKey(childName))
-                throw new Exception("One joint ("+childName+") cannot have two parents");
+                throw new Exception("One joint ("+ joint.Key + ") cannot have two parents");
 
             pairs.Add(childName, parentName);
+
+            if (linkJoints.ContainsKey(childName))
+                throw new Exception("One link (" + childName + ") cannot have two joint");
+
+            linkJoints.Add(childName, joint.Key);
         }
 
-        return pairs;
+        return (pairs, linkJoints);
     }
     private List<string> GetNotChild(Dictionary<string, XElement> links, Dictionary<string, string> childParentPairs)
     {
@@ -162,10 +170,14 @@ public class URDFReader : ReadFileAbstract
     }
 
     private GameObject CreatePart(string linkName, GameObject parent,
-        Dictionary<string, XElement> joints, Dictionary<string, XElement> links)
+        Dictionary<string, XElement> joints, Dictionary<string, XElement> links,
+        Dictionary<string, string> linkJointPairs)
     {
         GameObject linkGameObject;
-        var stlpath = GetSTLPath(links[linkName]);
+        var currentLink = links[linkName];
+
+        // Create gameobject either from stl file or just simple new object
+        var stlpath = GetSTLPath(currentLink);
         if (string.IsNullOrEmpty(stlpath))
         {
             linkGameObject = new GameObject(linkName);
@@ -173,11 +185,23 @@ public class URDFReader : ReadFileAbstract
         else
         {
             linkGameObject = stlImporter.LoadFile(stlpath);
-            SetPartColor(linkGameObject, links[linkName]);
+            SetPartColor(linkGameObject, currentLink);
         }
         linkGameObject.name = linkName;
         linkGameObject.transform.parent = parent.transform;
-        //Todo create link and joint component
+
+        // Get joint element from urdf
+        XElement currentJoint = null;
+        var jointname = "";
+        if (linkJointPairs.TryGetValue(linkName, out jointname))
+        {
+            joints.TryGetValue(jointname, out currentJoint);
+        }
+
+        // Add Robot Joint and Link to the new part
+        CreateRobotLink(linkGameObject, currentLink, currentJoint);
+        CreateRobotJoint(linkGameObject, currentJoint, currentLink);
+
         return linkGameObject;
     }
 
@@ -239,14 +263,34 @@ public class URDFReader : ReadFileAbstract
         return color;
     }
 
-    private RobotLink CreateRobotLink(XElement link, XElement joint) => null;
+    private RobotLink CreateRobotLink(GameObject linkGameObject,XElement link, XElement joint)
+    {
+        var robotLink = linkGameObject.AddComponent<RobotLink>();
 
-    private RobotJoint CreateRobotJoint(XElement joint, XElement link) => null;
+        return robotLink;
+    }
+
+    private RobotJoint CreateRobotJoint(GameObject jointGameObject, XElement join, XElement link)
+    {
+        var robotJoint = jointGameObject.AddComponent<RobotJoint>();
+        
+        return robotJoint;
+    }
 
     private GameObject CreateRootObject(string name)
     {
-        // TODO: Add RobotController, AdvancedPlayer, JointMapper, UI
-        return new GameObject(name);
+        var root = new GameObject(name);
+        var robotController = root.AddComponent<RobotRootController>();
+        var mapper = root.AddComponent<JointNameMapper>();
+        var advancedPlayer = root.AddComponent<AdvancedPlayer>();
+        advancedPlayer.RobotController = robotController;
+        advancedPlayer.Mapper = mapper;
+        //Testing only:
+        var csvPlayer = root.AddComponent<CSVPlayer>();
+        csvPlayer.robotController = robotController;
+        // Remove till this
+        // TODO: Add UI
+        return root;
     }
 
     private Dictionary<string, Color> CreateColors(Dictionary<string, XElement> materials)
@@ -277,3 +321,13 @@ public class URDFReader : ReadFileAbstract
     }
 
 }
+/*
+ * URDF JOINT
+ * X Y Z
+ * UNITY
+ * Y Z X
+ * URDF AXIS
+ * X Y Z
+ * UNITY Rotation
+ * - X -
+ */
