@@ -173,19 +173,18 @@ public class URDFReader : ReadFileAbstract
         Dictionary<string, XElement> joints, Dictionary<string, XElement> links,
         Dictionary<string, string> linkJointPairs)
     {
-        GameObject linkGameObject;
+        GameObject linkGameObject = new GameObject(linkName);
         var currentLink = links[linkName];
 
         // Create gameobject either from stl file or just simple new object
         var stlpath = GetSTLPath(currentLink);
-        if (string.IsNullOrEmpty(stlpath))
+        if (!string.IsNullOrEmpty(stlpath))
         {
-            linkGameObject = new GameObject(linkName);
-        }
-        else
-        {
-            linkGameObject = stlImporter.LoadFile(stlpath);
-            SetPartColor(linkGameObject, currentLink);
+            var visualObject = stlImporter.LoadFile(stlpath);
+            SetPartColor(visualObject, currentLink);
+            visualObject.name = "Visual";
+            visualObject.transform.parent = linkGameObject.transform;
+            visualObject.transform.localRotation = Quaternion.Euler(-90f, 0f, 90f);
         }
         linkGameObject.name = linkName;
         linkGameObject.transform.parent = parent.transform;
@@ -267,13 +266,50 @@ public class URDFReader : ReadFileAbstract
     {
         var robotLink = linkGameObject.AddComponent<RobotLink>();
 
+        robotLink.linkName = GetAttribute(link, "link", "name");
+
         return robotLink;
     }
 
-    private RobotJoint CreateRobotJoint(GameObject jointGameObject, XElement join, XElement link)
+    private RobotJoint CreateRobotJoint(GameObject jointGameObject, XElement joint, XElement link)
     {
         var robotJoint = jointGameObject.AddComponent<RobotJoint>();
-        
+
+        if(joint == null)
+            return robotJoint;
+
+        robotJoint.jointName = GetAttribute(joint, "joint", "name");
+
+        switch (GetAttribute(joint, "joint", "type"))
+        {
+            case "fixed":
+                robotJoint.jointType = JointType.Fixed;
+                break;
+            case "revolute":
+                robotJoint.jointType = JointType.Revolute;
+                break;
+
+            default:
+                robotJoint.jointType = JointType.Unknown;
+                break;
+        }
+
+        var origin = joint.Element("origin");
+        var xyzList = ConvertToFloatList(GetAttribute(origin, robotJoint.jointName + " joint origin", "xyz"));
+        if (xyzList.Count != 3)
+            throw new Exception(robotJoint.jointName + $" joint origin xyz({xyzList.ToString()}) not 3 long");
+        Vector3 xyz = new Vector3(xyzList[0], -xyzList[1], xyzList[2]);
+
+        var rpyList = ConvertToFloatList(GetAttribute(origin, robotJoint.jointName + " joint origin", "rpy"));
+        if (rpyList.Count != 3)
+            throw new Exception(robotJoint.jointName + $" joint origin xyz({rpyList.ToString()}) not 3 long");
+        Vector3 rpy = new Vector3(rpyList[0], rpyList[1], rpyList[2]);
+
+        robotJoint.initialLocalPosition = ConvertToUnityVector(xyz);
+        robotJoint.initialLocalRotation = Quaternion.Euler(ConvertToUnityVector(rpy) * Mathf.Rad2Deg);
+        robotJoint.ResetJoint();
+
+
         return robotJoint;
     }
 
@@ -285,10 +321,6 @@ public class URDFReader : ReadFileAbstract
         var advancedPlayer = root.AddComponent<AdvancedPlayer>();
         advancedPlayer.RobotController = robotController;
         advancedPlayer.Mapper = mapper;
-        //Testing only:
-        var csvPlayer = root.AddComponent<CSVPlayer>();
-        csvPlayer.robotController = robotController;
-        // Remove till this
         // TODO: Add UI
         return root;
     }
@@ -318,6 +350,11 @@ public class URDFReader : ReadFileAbstract
             list.Add(float.Parse(floatString));
         }
         return list;
+    }
+
+    private Vector3 ConvertToUnityVector(Vector3 urdfVector)
+    {
+        return new Vector3(urdfVector.y, urdfVector.z, urdfVector.x);
     }
 
 }
