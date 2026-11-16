@@ -184,7 +184,6 @@ public class URDFReader : ReadFileAbstract
             SetPartColor(visualObject, currentLink);
             visualObject.name = "Visual";
             visualObject.transform.parent = linkGameObject.transform;
-            visualObject.transform.localRotation = Quaternion.Euler(-90f, 0f, 90f);
         }
         linkGameObject.name = linkName;
         linkGameObject.transform.parent = parent.transform;
@@ -274,8 +273,9 @@ public class URDFReader : ReadFileAbstract
     private RobotJoint CreateRobotJoint(GameObject jointGameObject, XElement joint, XElement link)
     {
         var robotJoint = jointGameObject.AddComponent<RobotJoint>();
+        robotJoint.jointName =string.Empty;
 
-        if(joint == null)
+        if (joint == null)
             return robotJoint;
 
         robotJoint.jointName = GetAttribute(joint, "joint", "name");
@@ -295,18 +295,35 @@ public class URDFReader : ReadFileAbstract
         }
 
         var origin = joint.Element("origin");
-        var xyzList = ConvertToFloatList(GetAttribute(origin, robotJoint.jointName + " joint origin", "xyz"));
-        if (xyzList.Count != 3)
-            throw new Exception(robotJoint.jointName + $" joint origin xyz({xyzList.ToString()}) not 3 long");
-        Vector3 xyz = new Vector3(xyzList[0], -xyzList[1], xyzList[2]);
+        if(origin != null){
+            Vector3 xyz = ConvertToVector3(
+                GetAttribute(origin, robotJoint.jointName + " joint origin", "xyz"),
+                robotJoint.jointName + " joint origin xyz");
 
-        var rpyList = ConvertToFloatList(GetAttribute(origin, robotJoint.jointName + " joint origin", "rpy"));
-        if (rpyList.Count != 3)
-            throw new Exception(robotJoint.jointName + $" joint origin xyz({rpyList.ToString()}) not 3 long");
-        Vector3 rpy = new Vector3(rpyList[0], rpyList[1], rpyList[2]);
+            robotJoint.initialLocalPosition = xyz;
 
-        robotJoint.initialLocalPosition = ConvertToUnityVector(xyz);
-        robotJoint.initialLocalRotation = Quaternion.Euler(ConvertToUnityVector(rpy) * Mathf.Rad2Deg);
+            Vector3 rpy = ConvertToVector3(
+                GetAttribute(origin, robotJoint.jointName + " joint origin", "rpy"),
+                robotJoint.jointName + " joint origin rpy");
+
+            var urdfRotation = Quaternion.Euler(rpy * Mathf.Rad2Deg);
+            robotJoint.initialLocalRotation = urdfRotation;
+        }
+
+        var axis = joint.Element("axis");
+        if (axis != null)
+        {
+            Vector3 axisLocal = ConvertToVector3(
+                GetAttribute(axis, robotJoint.jointName + " joint axis", "xyz"),
+                robotJoint.jointName + $" joint axis xyz");
+
+            robotJoint.axisLocal = axisLocal;
+        }
+        else
+        {
+            robotJoint.axisLocal = Vector3.right;
+        }
+
         robotJoint.ResetJoint();
 
 
@@ -351,20 +368,14 @@ public class URDFReader : ReadFileAbstract
         }
         return list;
     }
-
-    private Vector3 ConvertToUnityVector(Vector3 urdfVector)
+    private Vector3 ConvertToVector3(string floatListInString, string name)
     {
-        return new Vector3(urdfVector.y, urdfVector.z, urdfVector.x);
+        var floatList = ConvertToFloatList(floatListInString);
+        if (floatList.Count != 3)
+            throw new Exception(name + $" ({floatList.ToString()}) not 3 long");
+
+        return new Vector3(floatList[0], floatList[1], floatList[2]);
+
     }
 
 }
-/*
- * URDF JOINT
- * X Y Z
- * UNITY
- * Y Z X
- * URDF AXIS
- * X Y Z
- * UNITY Rotation
- * - X -
- */
