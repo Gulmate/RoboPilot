@@ -14,15 +14,6 @@ public class UIContollerScript : MonoBehaviour
     {
         BuildManagedUIList();
 
-        foreach (Canvas ui in managedUIs)
-        {
-            SwitchUIBse uiScript = ui.GetComponent<SwitchUIBse>();
-            if (uiScript != null)
-            {
-                uiScript.OnSwitchUI += SwitchToNext;
-            }
-        }
-
         SwitchToX(uiIndex);
     }
 
@@ -34,8 +25,10 @@ public class UIContollerScript : MonoBehaviour
                 continue;
 
             SwitchUIBse uiScript = ui.GetComponent<SwitchUIBse>();
-            if (uiScript != null)
+            if (uiScript != null){
                 uiScript.OnSwitchUI -= SwitchToNext;
+                uiScript.OnSwitchUIWithRemove -= SwitchToNextWithRemove;
+            }
         }
     }
 
@@ -56,18 +49,45 @@ public class UIContollerScript : MonoBehaviour
 
     public void AddManagedUI(Canvas ui)
     {
-        if (ui != null && !managedUIs.Contains(ui))
+        if (ui != null && !managedUIs.Contains(ui)){
             managedUIs.Add(ui);
+            SwitchUIBse uiScript = ui.GetComponent<SwitchUIBse>();
+            if (uiScript != null)
+            {
+                uiScript.OnSwitchUI += SwitchToNext;
+                uiScript.OnSwitchUIWithRemove += SwitchToNextWithRemove;
+            }
+            ui.gameObject.SetActive(false);
+            if (managedUIs.Count == 1)
+            {
+                SwitchToX(0);
+            }
+        }
     }
     public void RemoveManagedUI(Canvas ui)
     {
         if (managedUIs.Contains(ui)){
+            int v = managedUIs.FindIndex(canvas => canvas == ui);
+
             managedUIs.Remove(ui);
+
             SwitchUIBse uiScript = ui.GetComponent<SwitchUIBse>();
             if (uiScript != null)
             {
                 uiScript.OnSwitchUI -= SwitchToNext;
+                uiScript.OnSwitchUIWithRemove -= SwitchToNextWithRemove;
                 uiScript.Deactivate();
+            }
+
+            ui.gameObject.SetActive(false);
+
+            if (uiIndex == v)
+            {
+                SwitchToX((uint)v);
+            }
+            else if(uiIndex > v && v >= 0)
+            {
+                uiIndex--;
             }
         }
     }
@@ -85,7 +105,6 @@ public class UIContollerScript : MonoBehaviour
             ui.gameObject.SetActive(false);
         }
     }
-
     public void SwitchToNext()
     {
         if (managedUIs.Count == 0)
@@ -93,6 +112,19 @@ public class UIContollerScript : MonoBehaviour
 
         uint nextIndex = (uint)(((uiIndex + 1) % (uint)managedUIs.Count));
         SwitchToX(nextIndex);
+    }
+
+    public void SwitchToNextWithRemove()
+    {
+        if (managedUIs.Count == 0)
+            return;
+
+        var current = managedUIs[(int)uiIndex];
+
+        uint nextIndex = (uint)(((uiIndex + 1) % (uint)managedUIs.Count));
+        SwitchToX(nextIndex);
+
+        RemoveManagedUI(current);
     }
 
     public void SwitchToX(uint index)

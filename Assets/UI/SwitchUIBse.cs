@@ -4,6 +4,7 @@ using UnityEngine;
 public class SwitchUIBse : MonoBehaviour
 {
     public Action OnSwitchUI;
+    public Action OnSwitchUIWithRemove;
     public bool IsActive {  
         get{
             return isActive;

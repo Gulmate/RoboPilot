@@ -426,6 +426,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::URDFReader
   stlImporter: {fileID: 689305297}
+  RotaterCanvasPrefab: {fileID: 2875554765612770947, guid: ea50c8d1c74562e49bbfed353870a685, type: 3}
+  uiContoller: {fileID: 2019712017}
 --- !u!4 &1467499847
 Transform:
   m_ObjectHideFlags: 0
@@ -582,6 +584,55 @@ MonoBehaviour:
   m_ShadowLayerMask: 1
   m_RenderingLayers: 1
   m_ShadowRenderingLayers: 1
+--- !u!1 &2019712015
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2019712016}
+  - component: {fileID: 2019712017}
+  m_Layer: 0
+  m_Name: UIController
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2019712016
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2019712015}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2019712017
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2019712015}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 478297030f40bcc46ad22b378bb5185f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UIContollerScript
+  playerUI: {fileID: 0}
+  fileBrowserUI: {fileID: 0}
+  StartUIList:
+  - {fileID: 2266577614453181028}
+  uiIndex: 0
 --- !u!1001 &2266577614453181023
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -706,9 +757,13 @@ PrefabInstance:
       propertyPath: m_AnchorMax.y
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 4316444920536884460, guid: a9bf89c44c0af2c43ac26eb5ea5b638d, type: 3}
+      propertyPath: RemoveAfterCancel
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 7382494111155500000, guid: a9bf89c44c0af2c43ac26eb5ea5b638d, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: 0.000034824243
+      value: 0.0005092774
       objectReference: {fileID: 0}
     - target: {fileID: 8033097784700870882, guid: a9bf89c44c0af2c43ac26eb5ea5b638d, type: 3}
       propertyPath: m_Name
@@ -750,6 +805,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7803b3daa2182ae428d3538995f58fe8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RuntimeFilePicker
+--- !u!223 &2266577614453181028 stripped
+Canvas:
+  m_CorrespondingSourceObject: {fileID: 4663772201009717598, guid: a9bf89c44c0af2c43ac26eb5ea5b638d, type: 3}
+  m_PrefabInstance: {fileID: 2266577614453181023}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -760,3 +820,4 @@ SceneRoots:
   - {fileID: 689305296}
   - {fileID: 223072625}
   - {fileID: 1467499847}
+  - {fileID: 2019712016}

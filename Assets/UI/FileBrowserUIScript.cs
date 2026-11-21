@@ -18,6 +18,8 @@ public class FileBrowserUIScript : SwitchUIBse
 
     private readonly List<Button> entryButtons = new List<Button>();
 
+    public bool RemoveAfterCancel = false;
+
     void Start()
     {
         if (filePicker == null)
@@ -48,7 +50,14 @@ public class FileBrowserUIScript : SwitchUIBse
 
         filePicker.EntriesChanged += RefreshEntries;
         filePicker.ErrorChanged += SetError;
-        filePicker.Closed += OnSwitchUI;
+        filePicker.Closed += OnClose;
+    }
+    public void OnClose()
+    {
+        if (RemoveAfterCancel)
+            OnSwitchUIWithRemove?.Invoke();
+        else
+            OnSwitchUI?.Invoke();
     }
     private void OnEnable()
     {

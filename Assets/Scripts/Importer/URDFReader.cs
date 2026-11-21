@@ -13,6 +13,9 @@ public class URDFReader : ReadFileAbstract
     public Dictionary<string, Color> Colors {  get { return colors; } }
 
     private string _filePath;
+
+    [SerializeField] public GameObject RotaterCanvasPrefab;
+    [SerializeField] public UIContollerScript uiContoller;
     public override void ReadFile(string file, string path)
     {
         if (!string.Equals(Path.GetExtension(path), ".urdf",
@@ -97,6 +100,19 @@ public class URDFReader : ReadFileAbstract
                 throw new Exception("Element(s) remaind that cannot be created without created parent");
             }
         }
+
+        var rotateUI = GameObject.Instantiate(RotaterCanvasPrefab);
+        var uiScript = rotateUI.GetComponent<RobotRotationUIScript>();
+        if (uiScript != null)
+        {
+            uiScript.robotBase = root;
+        }
+        var uiCanvas = rotateUI.GetComponent<Canvas>();
+        if (uiCanvas != null)
+        {
+            uiContoller.AddManagedUI(uiCanvas);
+        }
+
         Debug.Log("Robot succesfully built: "+root.name);
     }
 
