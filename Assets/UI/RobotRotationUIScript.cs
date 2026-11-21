@@ -7,38 +7,30 @@ public class RobotRotationUIScript : SwitchUIBse
 {
     //X
     [SerializeField] TMP_Text xValue;
-    [SerializeField] Button increaseX;
-    [SerializeField] Button decreaseX;
+    [SerializeField] Slider sliderX;
     //Y
     [SerializeField] TMP_Text yValue;
-    [SerializeField] Button increaseY;
-    [SerializeField] Button decreaseY;
+    [SerializeField] Slider sliderY;
     //Z
     [SerializeField] TMP_Text zValue;
-    [SerializeField] Button increaseZ;
-    [SerializeField] Button decreaseZ;
+    [SerializeField] Slider sliderZ;
 
     [SerializeField] Button done;
 
     [SerializeField]public GameObject robotBase;
 
-    [SerializeField] public float scale = 1;
+    Vector3 targetVector;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
         if (done != null)
         {
             done.onClick.AddListener(()=>OnSwitchUIWithRemove?.Invoke());
-
-            increaseX.onClick.AddListener(() => RotateRobot(ChangeType.Increase, CoordinateType.X));
-            decreaseX.onClick.AddListener(() => RotateRobot(ChangeType.Decrease, CoordinateType.X));
-
-            increaseY.onClick.AddListener(() => RotateRobot(ChangeType.Increase, CoordinateType.Y));
-            decreaseY.onClick.AddListener(() => RotateRobot(ChangeType.Decrease, CoordinateType.Y));
-
-            increaseZ.onClick.AddListener(() => RotateRobot(ChangeType.Increase, CoordinateType.Z));
-            decreaseZ.onClick.AddListener(() => RotateRobot(ChangeType.Decrease, CoordinateType.Z));
         }
+
+        SetSlider(sliderX, CoordinateType.X);
+        SetSlider(sliderY, CoordinateType.Y);
+        SetSlider(sliderZ, CoordinateType.Z);
     }
 
     // Update is called once per frame
@@ -47,38 +39,47 @@ public class RobotRotationUIScript : SwitchUIBse
         if (robotBase != null)
         {
             Vector3 eulerAngles = robotBase.transform.localEulerAngles;
-            xValue.text = eulerAngles.x.ToString();
-            yValue.text = eulerAngles.y.ToString();
-            zValue.text = eulerAngles.z.ToString();
+            xValue.text = Math.Round(eulerAngles.x).ToString();
+            yValue.text = Math.Round(eulerAngles.y).ToString();
+            zValue.text = Math.Round(eulerAngles.z).ToString();
+
+            sliderX.SetValueWithoutNotify(targetVector.x);
+            sliderY.SetValueWithoutNotify(targetVector.y);
+            sliderZ.SetValueWithoutNotify(targetVector.z);
         }
     }
-    private void RotateRobot(ChangeType change, CoordinateType coordinateType)
+
+    private void SetSlider(Slider slider, CoordinateType coordinateType)
     {
-        if (robotBase != null)
+        if (slider == null)
+            return;
+
+        slider.wholeNumbers = true;
+        slider.minValue = 0;
+        slider.maxValue = 360;
+        slider.onValueChanged.AddListener((newValue)=>RotateRobot((float)Math.Round(newValue, 2), coordinateType));
+    }
+
+    private void RotateRobot(float newValue,  CoordinateType coordinateType)
+    {
+        if(robotBase ==  null)
+            return;
+
+
+        switch (coordinateType)
         {
-            float changeValue = MathF.Abs(scale) * ((change == ChangeType.Increase) ? 1 : -1);
-            Vector3 eulerAngles = robotBase.transform.localEulerAngles;
-
-            switch (coordinateType)
-            {
-                case CoordinateType.X:
-                    eulerAngles.x += changeValue;
-                    break;
-                case CoordinateType.Y:
-                    eulerAngles.y += changeValue;
-                    break;
-                case CoordinateType.Z:
-                    eulerAngles.z += changeValue;
-                    break;
-            }
-
-            robotBase.transform.localEulerAngles = eulerAngles;
+            case CoordinateType.X:
+                targetVector.x = newValue;
+                break;
+            case CoordinateType.Y:
+                targetVector.y = newValue;
+                break;
+            case CoordinateType.Z:
+                targetVector.z = newValue;
+                break;
         }
-    }
-    private enum ChangeType
-    {
-        Increase,
-        Decrease,
+
+        robotBase.transform.localEulerAngles = targetVector;
     }
     private enum CoordinateType
     {
@@ -88,6 +89,6 @@ public class RobotRotationUIScript : SwitchUIBse
     public void SetRobot(GameObject newRobotBase)
     {
         this.robotBase = newRobotBase;
-
+        targetVector= newRobotBase.transform.localEulerAngles;
     }
 }
