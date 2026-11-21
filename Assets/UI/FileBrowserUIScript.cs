@@ -4,7 +4,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-public class FileBrowserUIScript : MonoBehaviour
+public class FileBrowserUIScript : SwitchUIBse
 {
     [SerializeField] private RuntimeFilePicker filePicker;
     [SerializeField] private TMP_Text currentPathText;
@@ -17,8 +17,6 @@ public class FileBrowserUIScript : MonoBehaviour
     [SerializeField, Min(0f)] private float entrySpacing = 4f;
 
     private readonly List<Button> entryButtons = new List<Button>();
-
-    public Action OnClosed;
 
     void Start()
     {
@@ -50,7 +48,7 @@ public class FileBrowserUIScript : MonoBehaviour
 
         filePicker.EntriesChanged += RefreshEntries;
         filePicker.ErrorChanged += SetError;
-        filePicker.Closed += OnClosed;
+        filePicker.Closed += OnSwitchUI;
     }
     private void OnEnable()
     {

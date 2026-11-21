@@ -3,7 +3,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-public class PlayerUIScript : MonoBehaviour
+public class PlayerUIScript : SwitchUIBse
 {
     [SerializeField] AdvancedPlayer player;
     [SerializeField] Button selecMapping;
@@ -19,13 +19,11 @@ public class PlayerUIScript : MonoBehaviour
     bool lastLive;
     float lastSpeed;
 
-    public Action OnOpenFilePicker;
-
     void Start()
     {
         //for now only replay
         isLive.enabled = false;
-        selecMapping.onClick.AddListener(() => OnOpenFilePicker?.Invoke());
+        selecMapping.onClick.AddListener(() => OnSwitchUI?.Invoke());
         start.onClick.AddListener(()=>player.StartPlayer());
         pause.onClick.AddListener(() => player.PausePlayer());
         stop.onClick.AddListener(() => player.StopPlayer());
