@@ -24,9 +24,12 @@ public class PlayerUIScript : SwitchUIBse
         //for now only replay
         isLive.enabled = false;
         selecMapping.onClick.AddListener(() => OnSwitchUI?.Invoke());
-        start.onClick.AddListener(()=>player.StartPlayer());
-        pause.onClick.AddListener(() => player.PausePlayer());
-        stop.onClick.AddListener(() => player.StopPlayer());
+        if (player != null)
+        {
+            start.onClick.AddListener(() => player.StartPlayer());
+            pause.onClick.AddListener(() => player.PausePlayer());
+            stop.onClick.AddListener(() => player.StopPlayer());
+        }
         SetSpeedSlider();
         SetTimeSlider();
         SetLiveToggle();
@@ -94,5 +97,16 @@ public class PlayerUIScript : SwitchUIBse
     private void SpeedChanged(float newValue)
     {
         player.Speed = Convert.ToSingle(Math.Round(newValue, 2));
+    }
+    public void AddPlayer(AdvancedPlayer advancedPlayer)
+    {
+        start.onClick.RemoveAllListeners();
+        pause.onClick.RemoveAllListeners();
+        stop.onClick.RemoveAllListeners();
+
+        player = advancedPlayer;
+        start.onClick.AddListener(() => player.StartPlayer());
+        pause.onClick.AddListener(() => player.PausePlayer());
+        stop.onClick.AddListener(() => player.StopPlayer());
     }
 }

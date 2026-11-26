@@ -16,6 +16,8 @@ public class URDFReader : ReadFileAbstract
 
     [SerializeField] public GameObject RotaterCanvasPrefab;
     [SerializeField] public UIContollerScript uiContoller;
+    [SerializeField] public GameObject PlayerWithTCPCanvasPrefab;
+    [SerializeField] public GameObject FileBrowserForMapperPrefab;
 
     private int _randomColorCounter = 0;
     public override void ReadFile(string file, string path)
@@ -363,7 +365,27 @@ public class URDFReader : ReadFileAbstract
         var advancedPlayer = root.AddComponent<AdvancedPlayer>();
         advancedPlayer.RobotController = robotController;
         advancedPlayer.Mapper = mapper;
-        // TODO: Add UI
+        if (PlayerWithTCPCanvasPrefab != null) { 
+            var playerWithTCPCanvas = GameObject.Instantiate(PlayerWithTCPCanvasPrefab);
+            var playerUIScript = playerWithTCPCanvas.GetComponent<PlayerUIScript>();
+            playerUIScript.AddPlayer(advancedPlayer);
+            var tcpUIScript = playerWithTCPCanvas.GetComponentInChildren<TCPUiScript>();
+            if (tcpUIScript != null)
+            {
+                var tcpClient = root.AddComponent<TCPClientScript>();
+                tcpUIScript.AddTCPClient(tcpClient);
+                root.AddComponent<TCPClientPlayerRelayer>();
+            }
+            if(FileBrowserForMapperPrefab != null) {
+                var fileBrowserMapperUI = GameObject.Instantiate(FileBrowserForMapperPrefab);
+                var filePicker = fileBrowserMapperUI.GetComponent<RuntimeFilePicker>();
+                var relayer = fileBrowserMapperUI.AddComponent<FilePickerMapperRelayer>();
+                relayer.AddFilePicker(filePicker);
+                relayer.AddMapper(mapper);
+                uiContoller.AddManagedUI(fileBrowserMapperUI.GetComponent<Canvas>());
+            }
+            uiContoller.AddManagedUI(playerWithTCPCanvas.GetComponent<Canvas>());
+        }
         return root;
     }
 
@@ -376,14 +398,14 @@ public class URDFReader : ReadFileAbstract
         return;
     }
     private void AddColor(string colorName, XElement material)
-        {
-            string rgbaString = GetAttribute(material.Element("color"), colorName + " material color", "rgba");
-            var colorValues = ConvertToFloatList(rgbaString);
+    {
+        string rgbaString = GetAttribute(material.Element("color"), colorName + " material color", "rgba");
+        var colorValues = ConvertToFloatList(rgbaString);
         if (colorValues.Count == 4)
         {
-                colors.Add(colorName, new Color(colorValues[0], colorValues[1], colorValues[2], colorValues[3]));
-            }
-            else
+            colors.Add(colorName, new Color(colorValues[0], colorValues[1], colorValues[2], colorValues[3]));
+        }
+        else
             Debug.LogWarning("URDFReader Can't parse " + colorName + " color");
     }
 

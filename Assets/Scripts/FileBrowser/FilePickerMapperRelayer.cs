@@ -10,7 +10,8 @@ public class FilePickerMapperRelayer : MonoBehaviour
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        filePicker.FileSelected += FileSelected;
+        if (filePicker != null)
+            filePicker.FileSelected += FileSelected;
     }
 
     // Update is called once per frame
@@ -35,5 +36,20 @@ public class FilePickerMapperRelayer : MonoBehaviour
         {
             Debug.LogError($"Could not read file: {exception.Message}");
         }
+    }
+    public void AddFilePicker(RuntimeFilePicker newFilePicker)
+    {
+        if(filePicker != null)
+            filePicker.FileSelected -= FileSelected;
+
+        filePicker = newFilePicker;
+
+        if (filePicker != null)
+            filePicker.FileSelected += FileSelected;
+    }
+    public void AddMapper(JointNameMapper newMapper)
+    {
+        if (newMapper != null)
+            mapper = newMapper;
     }
 }
