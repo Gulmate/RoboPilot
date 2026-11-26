@@ -16,6 +16,8 @@ public class URDFReader : ReadFileAbstract
 
     [SerializeField] public GameObject RotaterCanvasPrefab;
     [SerializeField] public UIContollerScript uiContoller;
+
+    private int _randomColorCounter = 0;
     public override void ReadFile(string file, string path)
     {
         if (!string.Equals(Path.GetExtension(path), ".urdf",
@@ -56,7 +58,8 @@ public class URDFReader : ReadFileAbstract
         var root = CreateRootObject(GetAttribute(robotElement, "robot", "name"));
 
         var materials = GetElements(robotElement, "material");
-        colors = CreateColors(materials);
+
+        CreateColors(materials);
                 
         var linkElements = GetElements(robotElement, "link");
 
@@ -268,11 +271,17 @@ public class URDFReader : ReadFileAbstract
         {
             var material = link.Element("visual").Element("material");
             var colorname = GetAttribute(material, "link material", "name");
+            if (string.IsNullOrEmpty(colorname))
+            {
+                colorname = _randomColorCounter.ToString();
+                AddColor(colorname, material);
+                _randomColorCounter += 1;
+            }
             color = Colors[colorname];
         }
         catch (Exception e)
         {
-            Debug.LogWarning("URDFReader Cant find " + linkName + "'s color name: " + e.Message);
+            Debug.LogWarning("URDFReader Cant find " + linkName + "'s color name or value: " + e.Message);
         }
         return color;
     }
@@ -358,20 +367,24 @@ public class URDFReader : ReadFileAbstract
         return root;
     }
 
-    private Dictionary<string, Color> CreateColors(Dictionary<string, XElement> materials)
+    private void CreateColors(Dictionary<string, XElement> materials)
     {
-        var colors = new Dictionary<string, Color>();
         foreach (var (colorName,material) in materials)
+        {
+            AddColor(colorName, material);
+        }
+        return;
+    }
+    private void AddColor(string colorName, XElement material)
         {
             string rgbaString = GetAttribute(material.Element("color"), colorName + " material color", "rgba");
             var colorValues = ConvertToFloatList(rgbaString);
-            if (colorValues.Count == 4){
+        if (colorValues.Count == 4)
+        {
                 colors.Add(colorName, new Color(colorValues[0], colorValues[1], colorValues[2], colorValues[3]));
             }
             else
-                Debug.LogWarning("URDFReader Can't parse " + colorName +" color");
-        }
-        return colors;
+            Debug.LogWarning("URDFReader Can't parse " + colorName + " color");
     }
 
     private List<float> ConvertToFloatList(string floatListInString)
