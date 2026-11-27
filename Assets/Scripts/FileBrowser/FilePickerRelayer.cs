@@ -2,11 +2,10 @@ using System;
 using System.IO;
 using UnityEngine;
 
-public class FilePickerMapperRelayer : MonoBehaviour
+public class FilePickerRelayer : MonoBehaviour
 {
-
     [SerializeField] RuntimeFilePicker filePicker;
-    [SerializeField] JointNameMapper mapper;
+    [SerializeField] ReadFileAbstract fileReader;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
@@ -29,7 +28,7 @@ public class FilePickerMapperRelayer : MonoBehaviour
         try
         {
             string text = File.ReadAllText(filepath);
-            mapper.ReadMapFromCsv(text);
+            fileReader.ReadFile(text, filepath);
         }
         catch (Exception exception)
         {

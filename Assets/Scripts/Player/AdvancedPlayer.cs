@@ -4,8 +4,8 @@ using UnityEngine;
 
 public class AdvancedPlayer : MonoBehaviour
 {
-    [SerializeField] private JointNameMapper mapper;
-    [SerializeField] private RobotRootController robotController;
+    [SerializeField] public JointNameMapper Mapper;
+    [SerializeField] public RobotRootController RobotController;
 
     public bool IsPlaying
     {
@@ -210,17 +210,17 @@ public class AdvancedPlayer : MonoBehaviour
             return;
         for (int i = 1; i < GetData(PlayIndex).Length; i++)
         {
-            if (mapper != null)
+            if (Mapper != null)
             {
-                var name = mapper.GetJointName(header[i]);
+                var name = Mapper.GetJointName(header[i]);
                 if (name != null)
                 {
-                    robotController.RotateJointRad(name, GetData(PlayIndex)[i]);
+                    RobotController.RotateJointRad(name, GetData(PlayIndex)[i]);
                     continue;
                 }
 
             }
-            robotController.RotateJointRad(header[i], GetData(PlayIndex)[i]);
+            RobotController.RotateJointRad(header[i], GetData(PlayIndex)[i]);
         }
     }
     private float[] GetData(int index)

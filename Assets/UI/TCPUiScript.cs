@@ -12,7 +12,11 @@ public class TCPUiScript : MonoBehaviour
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        if(tCPClient == null)
+        SetTcpClientScript();
+    }
+    private void SetTcpClientScript()
+    {
+        if (tCPClient == null)
         {
             Debug.LogError("TCP client not bind to UI");
             return;
@@ -20,6 +24,7 @@ public class TCPUiScript : MonoBehaviour
 
         if (connectButton != null)
         {
+            connectButton.onClick.RemoveAllListeners();
             connectButton.onClick.AddListener(ConnectionButtonPressed);
             if (!tCPClient.Connected)
             {
@@ -27,7 +32,7 @@ public class TCPUiScript : MonoBehaviour
                 connectButton.GetComponent<Image>().color = Color.softRed;
             }
         }
-        else 
+        else
         {
             Debug.LogWarning("TCP Connect button not set");
         }
@@ -53,7 +58,6 @@ public class TCPUiScript : MonoBehaviour
 
         tCPClient.OnDisconnected += Disconnected;
         tCPClient.OnConnected += Connected;
-
     }
 
     // Update is called once per frame
@@ -121,5 +125,10 @@ public class TCPUiScript : MonoBehaviour
 
         }
         return '\0';
+    }
+    public void AddTCPClient(TCPClientScript tcp)
+    {
+        tCPClient = tcp;
+        SetTcpClientScript();
     }
 }

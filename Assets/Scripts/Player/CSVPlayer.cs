@@ -18,7 +18,7 @@ public class CSVPlayer : MonoBehaviour
     [SerializeField] private int playbackIndex = 0;
     [SerializeField] private float currentTime = 0.0f;
     [SerializeField] private TextAsset csvFile;
-    [SerializeField] private RobotRootController robotController;
+    [SerializeField] public RobotRootController robotController;
     [SerializeField] private TextAsset mapCSV;
     [SerializeField] private JointNameMapper mapper;
     public float playbackSpeed = 1.0f;

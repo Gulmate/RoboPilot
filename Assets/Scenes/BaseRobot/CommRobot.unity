@@ -553,6 +553,14 @@ PrefabInstance:
       propertyPath: m_AnchorMax.y
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 4667443258058446210, guid: f733ef07ce60bd347bff4598701ae81a, type: 3}
+      propertyPath: Mapper
+      value: 
+      objectReference: {fileID: 2578475983035327755}
+    - target: {fileID: 4667443258058446210, guid: f733ef07ce60bd347bff4598701ae81a, type: 3}
+      propertyPath: RobotController
+      value: 
+      objectReference: {fileID: 122068137}
     - target: {fileID: 7340112769862296168, guid: f733ef07ce60bd347bff4598701ae81a, type: 3}
       propertyPath: m_Name
       value: Commg1_29dof
@@ -606,6 +614,17 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: f733ef07ce60bd347bff4598701ae81a, type: 3}
+--- !u!114 &2578475983035327755 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 8473268790350894523, guid: f733ef07ce60bd347bff4598701ae81a, type: 3}
+  m_PrefabInstance: {fileID: 2578475983035327754}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 08eee5cc7da38724ab7bde189ba60afb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::JointNameMapper
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

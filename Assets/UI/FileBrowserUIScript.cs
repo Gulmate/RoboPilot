@@ -4,7 +4,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-public class FileBrowserUIScript : MonoBehaviour
+public class FileBrowserUIScript : SwitchUIBse
 {
     [SerializeField] private RuntimeFilePicker filePicker;
     [SerializeField] private TMP_Text currentPathText;
@@ -18,7 +18,7 @@ public class FileBrowserUIScript : MonoBehaviour
 
     private readonly List<Button> entryButtons = new List<Button>();
 
-    public Action OnClosed;
+    public bool RemoveAfterCancel = false;
 
     void Start()
     {
@@ -50,7 +50,14 @@ public class FileBrowserUIScript : MonoBehaviour
 
         filePicker.EntriesChanged += RefreshEntries;
         filePicker.ErrorChanged += SetError;
-        filePicker.Closed += OnClosed;
+        filePicker.Closed += OnClose;
+    }
+    public void OnClose()
+    {
+        if (RemoveAfterCancel)
+            OnSwitchUIWithRemove?.Invoke();
+        else
+            OnSwitchUI?.Invoke();
     }
     private void OnEnable()
     {
