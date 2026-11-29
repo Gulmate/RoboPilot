@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Unity.Robotics.UrdfImporter;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -52,15 +53,52 @@ public class RobotRootController : MonoBehaviour
         foreach (var joint in GetComponentsInChildren<RobotJoint>())
         {
             if (joint.jointName.Equals(jointName)) { return joint; }
-            /* Remove to test name mapper
-            var name = jointName.ToLower().Replace(" ", "_").Trim();
-            if(!name.Contains("_joint")) 
-                name+="_joint";
-            if (joint.jointName.Equals(name)) { return joint; }
-            */
         }
         Debug.LogWarning("Joint not found: "+jointName);
         return null;
+    }
+    public float GetRotationAngleDeg(string jointName)
+    {
+        var joint = FindJoint(jointName);
+        if(joint != null)
+        {
+            return joint.GetJointAngleDeg();
+        }
+        return 0.0f;
+    }
+    public float GetRotationAngleRad(string jointName)
+    {
+        var joint = FindJoint(jointName);
+        if (joint != null)
+        {
+            return joint.GetJointAngleRad();
+        }
+        return 0.0f;
+    }
+
+    public Dictionary<string,float> GetNamesWithRotationAnglesDeg()
+    {
+        Dictionary<string, float> nameAnglesPair = new Dictionary<string, float>();
+        foreach (var joint in GetComponentsInChildren<RobotJoint>())
+        {
+            if (joint.jointType != JointType.Fixed)
+            {
+                nameAnglesPair.Add(joint.jointName, joint.GetJointAngleDeg());
+            }
+        }
+        return nameAnglesPair;
+    }
+    public Dictionary<string, float> GetNamesWithRotationAnglesRad()
+    {
+        Dictionary<string, float> nameAnglesPair = new Dictionary<string, float>();
+        foreach (var joint in GetComponentsInChildren<RobotJoint>())
+        {
+            if (joint.jointType != JointType.Fixed)
+            {
+                nameAnglesPair.Add(joint.jointName, joint.GetJointAngleRad());
+            }
+        }
+        return nameAnglesPair;
     }
 
     public void ResetRobot()
