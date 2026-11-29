@@ -43,6 +43,30 @@ public class RobotJoint : MonoBehaviour
     {
         RotateJointDeg(angleRad * Mathf.Rad2Deg);
     }
+    public float GetJointAngleDeg()
+    {
+        if (axisLocal == Vector3.zero || jointType != JointType.Revolute)
+            return 0f;
+
+        Quaternion relativeRotation =
+            Quaternion.Inverse(initialLocalRotation) *
+            transform.localRotation;
+
+        relativeRotation.ToAngleAxis(out float angle, out Vector3 rotationAxis);
+
+        float signedAngle = Vector3.Dot(rotationAxis, axisLocal.normalized) >= 0f
+            ? angle
+            : -angle;
+
+        if (signedAngle > 180f)
+            signedAngle -= 360f;
+
+        return signedAngle;
+    }
+    public float GetJointAngleRad()
+    {
+        return GetJointAngleDeg() * Mathf.Deg2Rad;
+    }
 }
 public enum JointType
 {

@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
-using UnityEngine.UI;
 
 public class JointNameMapper : MonoBehaviour
 {
@@ -26,6 +25,10 @@ public class JointNameMapper : MonoBehaviour
     public string GetJointName(string name)
     {
         return jointMap.FindJointName(name);
+    }
+    public string GetOriginalName(string jointName)
+    {
+        return jointMap.FindOriginalName(jointName);
     }
     public void ReadMapFromJson(string json)
     {
@@ -69,6 +72,17 @@ public struct JointMap
             if (item.nameInData.Equals(name))
             {
                 return item.robotJointName;
+            }
+        }
+        return null;
+    }
+    public readonly string FindOriginalName(string jointName)
+    {
+        foreach (var item in names)
+        {
+            if (item.robotJointName.Equals(jointName))
+            {
+                return item.nameInData;
             }
         }
         return null;
