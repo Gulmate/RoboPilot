@@ -17,6 +17,8 @@ public class MovementRecorder : MonoBehaviour
     [SerializeField] public string              lineSeparator = "\n";
 
     public Action<string>                       OnRecord;
+    public Action<RecorderState>                OnStateChange;
+    public Action<bool>                         OnLiveChange;
     //Temp, For testing:
     [SerializeField] private string             fileType = ".csv";
     public int Frequency
@@ -29,10 +31,21 @@ public class MovementRecorder : MonoBehaviour
         get { return (60 / Frequency); }
     }
 
+    public RecorderState State {
+        get { return state; }
+        private set { if (value != state) { state = value; OnStateChange(state); } }
+    }
+
+    public bool IsLive
+    {
+        get { return isLive; }
+        set { if (value != isLive) { ResetMembers(); isLive = value; OnLiveChange(isLive); } }
+    }
+
     // Update is called once per frame
     void Update()
     {
-        if(state  == RecorderState.Stopped || state == RecorderState.Pauesed || RobotController == null) return;
+        if(State  == RecorderState.Stopped || State == RecorderState.Pauesed || RobotController == null) return;
         deltaTime += Time.deltaTime;
         if(deltaTime >= PeriodTime)
         {
@@ -42,7 +55,7 @@ public class MovementRecorder : MonoBehaviour
     }
     private void Record() 
     {
-        if(state != RecorderState.Started || RobotController == null) return;
+        if(State != RecorderState.Started || RobotController == null) return;
 
         var namesAndAngles = RobotController.GetNamesWithRotationAnglesRad();
 
@@ -80,7 +93,7 @@ public class MovementRecorder : MonoBehaviour
 
     private void RecordLine(string line)
     {
-        if (isLive) OnRecord?.Invoke(line);
+        if (IsLive) OnRecord?.Invoke(line);
         else recordingLines.Add(line);
     }
 
@@ -102,19 +115,23 @@ public class MovementRecorder : MonoBehaviour
     }
     public void StartRecording()
     {
-        state = RecorderState.Started;
+        State = RecorderState.Started;
     }
     public void PauseRecording()
     {
-        state = RecorderState.Pauesed;
+        State = RecorderState.Pauesed;
     }
     public void StopRecording()
     {
-        state = RecorderState.Stopped;
-        headerDone = false; 
+        State = RecorderState.Stopped;
+        IsLive = false;
+        ResetMembers();
+    }
+    private void ResetMembers()
+    {
+        headerDone = false;
         deltaTime = 0.0f;
         recordingLines = new List<string>();
-        isLive = false;
     }
     public void SaveAndStop(string location, string filename)
     {
