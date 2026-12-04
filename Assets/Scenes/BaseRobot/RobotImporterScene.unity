@@ -395,6 +395,56 @@ MonoBehaviour:
     m_VarianceClampScale: 0.9
     m_ContrastAdaptiveSharpening: 0
   m_Version: 2
+--- !u!1 &1429020756
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1429020758}
+  - component: {fileID: 1429020757}
+  m_Layer: 0
+  m_Name: TCPTestServer
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1429020757
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1429020756}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f86e673ad385a4946a5c017bd837ce0d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TestTCPServer
+  csvFile: {fileID: 4900000, guid: b7cb78b8e856bdd44b39bd067e1c1233, type: 3}
+  headerLine:
+    jointNames: []
+  valueLines: []
+  playbackSimulateIndex: 0
+  speed: 1
+--- !u!4 &1429020758
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1429020756}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: -0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1467499845
 GameObject:
   m_ObjectHideFlags: 0
@@ -765,7 +815,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7382494111155500000, guid: a9bf89c44c0af2c43ac26eb5ea5b638d, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: 0.00030208167
+      value: 0.00045816659
       objectReference: {fileID: 0}
     - target: {fileID: 8033097784700870882, guid: a9bf89c44c0af2c43ac26eb5ea5b638d, type: 3}
       propertyPath: m_Name
@@ -811,11 +861,6 @@ MonoBehaviour:
 Canvas:
   m_CorrespondingSourceObject: {fileID: 4663772201009717598, guid: a9bf89c44c0af2c43ac26eb5ea5b638d, type: 3}
   m_PrefabInstance: {fileID: 2266577614453181023}
-  m_PrefabAsset: {fileID: 0}
---- !u!1 &7016248632932172714 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 8853702197293357736, guid: caad7d52fd0edcc4da0d44c3f90993e7, type: 3}
-  m_PrefabInstance: {fileID: 8750248103240180354}
   m_PrefabAsset: {fileID: 0}
 --- !u!1001 &8750248103240180354
 PrefabInstance:
@@ -909,10 +954,6 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 5840786919912381631, guid: caad7d52fd0edcc4da0d44c3f90993e7, type: 3}
-      propertyPath: recorder
-      value: 
-      objectReference: {fileID: 8768272950293438231}
     - target: {fileID: 6556122791892610598, guid: caad7d52fd0edcc4da0d44c3f90993e7, type: 3}
       propertyPath: m_AnchorMax.y
       value: 0
@@ -924,36 +965,8 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents:
-    - targetCorrespondingSourceObject: {fileID: 8853702197293357736, guid: caad7d52fd0edcc4da0d44c3f90993e7, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 8768272950293438231}
+    m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: caad7d52fd0edcc4da0d44c3f90993e7, type: 3}
---- !u!114 &8768272950293438231
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7016248632932172714}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 0cdfe45bd7ee35b4d8c644479a255b51, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::MovementRecorder
-  Mapper: {fileID: 0}
-  RobotController: {fileID: 0}
-  headerDone: 0
-  state: 0
-  isLive: 0
-  frequency: 50
-  deltaTime: 0
-  recordingLines: []
-  separator: ','
-  lineSeparator: '
-
-'
-  fileType: .csv
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -966,3 +979,4 @@ SceneRoots:
   - {fileID: 1467499847}
   - {fileID: 2019712016}
   - {fileID: 8750248103240180354}
+  - {fileID: 1429020758}

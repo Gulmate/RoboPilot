@@ -22,6 +22,8 @@ public class TestTCPServer : MonoBehaviour
     [SerializeField] private int playbackSimulateIndex = 0;
     private bool headerSent = false;
 
+    [SerializeField][Range(0.1F,100.0F)] float speed = 1.0F;
+
     void Start()
     {
         tcpListenerThread = new Thread(new ThreadStart(ListenForIncomingRequests));
@@ -33,10 +35,10 @@ public class TestTCPServer : MonoBehaviour
     void Update()
     {
         time += Time.deltaTime;
-        if (time > 1)
+        if (time*speed > 1)
         {
             //SendMessage();
-            time-= 1;
+            time-= 1/speed;
             if (connected)
             {
                 if(!headerSent)
