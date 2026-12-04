@@ -2601,7 +2601,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &2037898303447948513
 RectTransform:
   m_ObjectHideFlags: 0
@@ -2670,7 +2670,7 @@ MonoBehaviour:
   m_FallbackScreenDPI: 96
   m_DefaultSpriteDPI: 96
   m_DynamicPixelsPerUnit: 1
-  m_PresetInfoIsWorld: 1
+  m_PresetInfoIsWorld: 0
 --- !u!114 &7431239413021643259
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4303,6 +4303,7 @@ GameObject:
   - component: {fileID: 6986369452324089922}
   - component: {fileID: 2959368536224849252}
   - component: {fileID: 5840786919912381631}
+  - component: {fileID: 3485400990058318935}
   m_Layer: 5
   m_Name: RecorderCanvas
   m_TagString: Untagged
@@ -4420,7 +4421,33 @@ MonoBehaviour:
   speedText: {fileID: 9171371872217328544}
   recorderSpeedSlider: {fileID: 3427883010426698959}
   maxspeed: 100
-  recorder: {fileID: 0}
+  recorder: {fileID: 3485400990058318935}
+--- !u!114 &3485400990058318935
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8853702197293357736}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0cdfe45bd7ee35b4d8c644479a255b51, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MovementRecorder
+  Mapper: {fileID: 0}
+  RobotController: {fileID: 0}
+  headerDone: 0
+  state: 0
+  isLive: 0
+  frequency: 50
+  recordingTime: 0
+  deltaTime: 0
+  recordingLines: []
+  separator: ','
+  lineSeparator: '
+
+'
+  fileType: .csv
 --- !u!1 &9037165665100316096
 GameObject:
   m_ObjectHideFlags: 0
