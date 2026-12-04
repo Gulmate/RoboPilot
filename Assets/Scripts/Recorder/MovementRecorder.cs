@@ -11,6 +11,7 @@ public class MovementRecorder : MonoBehaviour
     [SerializeField] private RecorderState      state = RecorderState.Stopped;
     [SerializeField] private bool               isLive = false;
     [SerializeField] private int                frequency = 50;
+    [SerializeField] private float              recordingTime = 0.0f;
     [SerializeField] private float              deltaTime = 0.0f;
     [SerializeField] private List<string>       recordingLines = new List<string>();
     [SerializeField] public string              separator = ",";
@@ -28,7 +29,7 @@ public class MovementRecorder : MonoBehaviour
     }
     public float PeriodTime
     {
-        get { return (60 / Frequency); }
+        get { return (1.0f / Frequency); }
     }
 
     public RecorderState State {
@@ -47,7 +48,8 @@ public class MovementRecorder : MonoBehaviour
     {
         if(State  == RecorderState.Stopped || State == RecorderState.Pauesed || RobotController == null) return;
         deltaTime += Time.deltaTime;
-        if(deltaTime >= PeriodTime)
+        recordingTime += Time.deltaTime;
+        if (deltaTime >= PeriodTime)
         {
             deltaTime = 0;
             Record();
@@ -61,7 +63,7 @@ public class MovementRecorder : MonoBehaviour
 
         if(!headerDone)
         {
-            var headerLine = "";
+            var headerLine = "t";
             foreach (var (jointName, _) in namesAndAngles)
             {
                 var nameToSave = jointName;
@@ -79,13 +81,13 @@ public class MovementRecorder : MonoBehaviour
             RecordLine(headerLine);
             headerDone = true;
         }
-        var lineContent = "";
+        var lineContent = ""+recordingTime.ToString().Replace(",", ".");
 
         foreach (var (_, angle) in namesAndAngles)
         {
             if (!string.IsNullOrEmpty(lineContent))
                 lineContent += separator;
-            lineContent += angle;
+            lineContent += angle.ToString().Replace(",",".");
         }
 
         RecordLine(lineContent);
@@ -131,6 +133,7 @@ public class MovementRecorder : MonoBehaviour
     {
         headerDone = false;
         deltaTime = 0.0f;
+        recordingTime = 0.0f;
         recordingLines = new List<string>();
     }
     public void SaveAndStop(string location, string filename)
