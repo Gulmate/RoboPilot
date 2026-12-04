@@ -21,7 +21,7 @@ public class RobotRootControllertEditor : UnityEditor.Editor
         if (GUILayout.Button("Run Script1"))
         {
             // Call the method when button is clicked
-            myRobot.Scipt1();
+
         }
 
     }
