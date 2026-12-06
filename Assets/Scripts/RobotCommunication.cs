@@ -31,6 +31,9 @@ public class RobotCommunication : MonoBehaviour
     [SerializeField]
     private string serverIP = "192.168.0.102";
 
+    public EventHandler connectedToServer;
+    public EventHandler disconnectedFromServer;
+
     async void Start()
     {
         await Connect();
@@ -50,6 +53,7 @@ public class RobotCommunication : MonoBehaviour
             );
 
             Debug.Log("Connected to FastAPI!");
+            connectedToServer?.Invoke(this, EventArgs.Empty);
 
             _ = ReceiveLoop();
         }
@@ -57,8 +61,6 @@ public class RobotCommunication : MonoBehaviour
         {
             Debug.LogError("WebSocket connection failed: " + e.Message);
         }
-
-        await SendMessage(new PoseJson(), new PoseJson());
     }
 
     async Task ReceiveLoop()
@@ -95,39 +97,11 @@ public class RobotCommunication : MonoBehaviour
         if (ws == null || ws.State != WebSocketState.Open)
             return;
         Debug.Log("Sending message to FastAPI...");
-        leftPose.position = new float[]
-        {
-            0.241275f,
-            0.151653f,
-            0.888231f 
-        };
-
-        leftPose.quaternion = new float[]
-        {
-            0.0000293f,
-            0.0000275f,
-            -0.0000958f,
-            1.0f
-        };
-
-        rightPose.position = new float[]
-        {
-            0.241275f,
-            -0.151643f,
-            0.888231f
-        };
-        rightPose.quaternion = new float[]
-        {
-            -0.0000293f,
-            0.0000275f,
-            0.0000958f,
-            1.0f
-        };
 
         string json = JsonUtility.ToJson(new JsonMessage() { left_wrist_pose = leftPose, right_wrist_pose=rightPose});
 
         byte[] bytes = Encoding.UTF8.GetBytes(json);
-
+        Debug.Log("Sending: " + json);
         await ws.SendAsync(
             new ArraySegment<byte>(bytes),
             WebSocketMessageType.Text,
@@ -154,9 +128,11 @@ public class RobotCommunication : MonoBehaviour
                 }
                 catch { }
             }
-
+            disconnectedFromServer?.Invoke(this, EventArgs.Empty);
             ws?.Dispose();
             cts.Dispose();
+
+            
         }
     }
 }
