@@ -26,20 +26,30 @@ public class RobotCommunication : MonoBehaviour
 
     [SerializeField]
     private string serverUrl = "ws://192.168.0.102:8000/ws";
-    [SerializeField]
-    private string serverPort = "8000";
+
     [SerializeField]
     private string serverIP = "192.168.0.102";
+
+    [SerializeField]
+    private string serverPort = "8000";
+
+    public string ServerIP
+    {
+        get { return serverIP; }
+        set { serverIP = value; }
+    }
+    
+    public string ServerPort
+    {
+        get { return serverPort; }
+        set { serverPort = value; }
+    }
+
 
     public EventHandler connectedToServer;
     public EventHandler disconnectedFromServer;
 
-    async void Start()
-    {
-        await Connect();
-    }
-
-    async Task Connect()
+    async public Task Connect()
     {
         serverUrl = $"ws://{serverIP}:{serverPort}/ws";
         ws = new ClientWebSocket();
@@ -92,16 +102,15 @@ public class RobotCommunication : MonoBehaviour
         }
     }
 
-    public async Task SendMessage(PoseJson leftPose, PoseJson rightPose)
+    public async Task SendMessage(JsonMessage calculatedPos)
     {
         if (ws == null || ws.State != WebSocketState.Open)
             return;
         Debug.Log("Sending message to FastAPI...");
 
-        string json = JsonUtility.ToJson(new JsonMessage() { left_wrist_pose = leftPose, right_wrist_pose=rightPose});
+        string json = JsonUtility.ToJson(calculatedPos);
 
         byte[] bytes = Encoding.UTF8.GetBytes(json);
-        Debug.Log("Sending: " + json);
         await ws.SendAsync(
             new ArraySegment<byte>(bytes),
             WebSocketMessageType.Text,
