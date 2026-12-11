@@ -31,6 +31,9 @@ public class TCPClientScript : MonoBehaviour
     private readonly ConcurrentQueue<Action> mainThreadActions = new ConcurrentQueue<Action>();
     private float time;
 
+    /// <summary>
+    /// Starts a new TCP connection to the specified host and port.
+    /// </summary>
     public void StartConnection()
     {
         if(socketConnection != null)

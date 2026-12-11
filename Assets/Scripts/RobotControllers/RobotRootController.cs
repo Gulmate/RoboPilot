@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using Unity.Robotics.UrdfImporter;
 using UnityEngine;
 using UnityEngine.UIElements;
 
