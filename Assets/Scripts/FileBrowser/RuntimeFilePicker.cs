@@ -16,7 +16,6 @@ public class RuntimeFilePicker : MonoBehaviour
     public event Action EntriesChanged;
     public event Action<string> ErrorChanged;
     public event Action<string> FileSelected;
-    public event Action FileSelectionCanceled;
 
     public IReadOnlyList<string> Directories => directories;
     public IReadOnlyList<string> Files => files;
@@ -55,7 +54,6 @@ public class RuntimeFilePicker : MonoBehaviour
 
         isOpen = false;
         Closed?.Invoke();
-        FileSelectionCanceled?.Invoke();
     }
 
     public void NavigateToParent()

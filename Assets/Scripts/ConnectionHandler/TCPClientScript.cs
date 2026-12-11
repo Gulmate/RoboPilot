@@ -31,23 +31,24 @@ public class TCPClientScript : MonoBehaviour
     private readonly ConcurrentQueue<Action> mainThreadActions = new ConcurrentQueue<Action>();
     private float time;
 
-    /// <summary>
-    /// Starts a new TCP connection to the specified host and port.
-    /// </summary>
     public void StartConnection()
     {
         if(socketConnection != null)
         {
             Debug.LogWarning("TCP connection is already established.");
-            Disconnect();
             return;
         }
         if(cancellation != null && !cancellation.IsCancellationRequested)
         {
             Debug.LogWarning("TCP connection is already in progress.");
-            Disconnect();
             return;
         }
+        if (port > 65535)
+        {
+            Debug.LogError("TCP port must be between 0 and 65535.");
+            return;
+        }
+
         cancellation = new CancellationTokenSource();
         _ = ConnectAndReadAsync();
     }
@@ -118,11 +119,6 @@ public class TCPClientScript : MonoBehaviour
     {
         try
         {
-            if (port > 65535)
-            {
-                Debug.LogError("TCP port must be between 0 and 65535.");
-                return;
-            }
 
             socketConnection = new TcpClient();
             await ConnectWithTimeoutAsync();
@@ -188,8 +184,6 @@ public class TCPClientScript : MonoBehaviour
             return;
         }
 
-        Disconnect();
-
         if (cancellation.IsCancellationRequested)
         {
             throw new OperationCanceledException(cancellation.Token);
@@ -220,11 +214,9 @@ public class TCPClientScript : MonoBehaviour
     /// </summary>
     public void Disconnect()
     {
-        if (cancellation != null)
-        {
-            cancellation.Cancel();
-        }
-
+        cancellation?.Cancel();
+        cancellation?.Dispose();
+        cancellation = null;
         CloseConnection();
     }
 
@@ -233,23 +225,21 @@ public class TCPClientScript : MonoBehaviour
     /// </summary>
     private void CloseConnection()
     {
-        if (reader != null)
-        {
-            reader.Dispose();
-            reader = null;
-        }
+        bool hadConnection =
+            reader != null ||
+            writer != null ||
+            socketConnection != null;
 
-        if (writer != null)
-        {
-            writer.Dispose();
-            writer = null;
-        }
+        reader?.Dispose();
+        reader = null;
+        
+        writer?.Dispose();
+        writer = null;
 
-        if (socketConnection != null)
-        {
-            socketConnection.Close();
-            socketConnection = null;
-        }
-        mainThreadActions.Enqueue(OnDisconnected);
+        socketConnection?.Close();
+        socketConnection = null;
+
+        if (hadConnection)
+            mainThreadActions.Enqueue(OnDisconnected);
     }
 }
